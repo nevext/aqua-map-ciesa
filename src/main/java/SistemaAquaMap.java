@@ -68,7 +68,7 @@ public class SistemaAquaMap {
         };
         double[] pesos = {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0};
         double qualidade = produtoEscalar(pontuacoes, pesos);
-        String classificacao = classificar(qualidade);
+        String classificacao = RegrasQualidade.classificar(qualidade, pontuacoes, ph, turbidez, temperatura);
 
         String[] analise = analisarVariacao(anterior, ph, turbidez, temperatura);
         RegistroColeta atual = new RegistroColeta(pessoa, bairro, horario,
@@ -242,17 +242,8 @@ public class SistemaAquaMap {
         return Math.max(0.0, Math.min(10.0, pontuacao));
     }
 
-    private String classificar(double qualidade) {
-        if (qualidade >= 8.0) {
-            return "BOA";
-        }
-        if (qualidade >= 5.0) {
-            return "REGULAR";
-        }
-        return "RUIM";
-    }
-
-    private RegistroColeta buscarUltimaColeta(String pessoa, String bairro) {
+    // Tambem usada pelo painel: o sensor simulado parte da ultima coleta do ponto (null = primeira).
+    public synchronized RegistroColeta buscarUltimaColeta(String pessoa, String bairro) {
         for (int i = historico.size() - 1; i >= 0; i--) {
             RegistroColeta coleta = historico.get(i);
             if (coleta.getPessoa().equalsIgnoreCase(pessoa)

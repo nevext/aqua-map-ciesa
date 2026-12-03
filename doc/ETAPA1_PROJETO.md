@@ -78,7 +78,7 @@ Escolas e comunidades da cidade, começando pelo bairro **Tarumã** (ponto já c
 ### 4.3 Procedimentos Metodológicos
 
 1. **Levantamento do problema e pesquisa:** estudo sobre a qualidade da água nas comunidades e sobre os parâmetros de referência (pH entre 6,5 e 8,5; turbidez até 5 NTU, conforme a Portaria GM/MS nº 888/2021; temperatura até 30 °C).
-2. **Definição dos requisitos:** escolha dos indicadores, das regras do índice (média das notas dos três indicadores: 8 ou mais = BOA, 5 a 8 = REGULAR, abaixo de 5 = RUIM) e dos critérios de alerta (fora do limite ou variação brusca: pH ±0,5, turbidez ±10 NTU, temperatura ±3 °C).
+2. **Definição dos requisitos:** escolha dos indicadores, das regras do índice (média das notas dos três indicadores: 8 ou mais = BOA, 5 a 8 = REGULAR, abaixo de 5 = RUIM; com algum indicador fora da faixa, no máximo REGULAR; com alguma nota abaixo de 5, RUIM) e dos critérios de alerta (fora do limite ou variação brusca: pH ±0,5, turbidez ±10 NTU, temperatura ±3 °C).
 3. **Desenvolvimento do sensor (SensorApp):** programa em Java que simula as medições e as envia ao sistema por socket (porta 5050), identificando o responsável e o bairro da coleta.
 4. **Desenvolvimento do sistema receptor (SistemaApp / SistemaAquaMap):** recebe as coletas, calcula o índice, compara com a coleta anterior, controla o agendamento mensal e salva o histórico em `data/<responsável>/coletas.csv` e `coletas.xlsx`.
 5. **Regras de qualidade e recomendações (RegrasQualidade):** definição dos limites e das orientações preventivas para cada problema (pH ácido, pH alcalino, turbidez alta, temperatura alta e variação brusca).

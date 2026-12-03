@@ -13,9 +13,9 @@ public class SensorApp {
     private static final int PORTA = 5050;
 
     public static void main(String[] args) {
-        Sensor sensorPH = new Sensor("pH", "pH", 6.0, 9.0);
-        Sensor sensorTurbidez = new Sensor("Turbidez", "NTU", 0.5, 50.0);
-        Sensor sensorTemperatura = new Sensor("Temperatura", "C", 20.0, 35.0);
+        Sensor sensorPH = Sensor.ph();
+        Sensor sensorTurbidez = Sensor.turbidez();
+        Sensor sensorTemperatura = Sensor.temperatura();
 
         try (Scanner teclado = new Scanner(System.in)) {
             System.out.println("=== AquaMap: cadastro do ponto de coleta ===");
@@ -27,6 +27,8 @@ public class SensorApp {
             System.out.println("\nCadastro: " + pessoa + " - " + bairro);
             System.out.println("Enter = coleta normal | 0 = simular coleta do proximo mes | S = sair.");
 
+            // Ultima coleta aceita nesta sessao (o terminal nao le o historico do sistema).
+            ArrayList<Medicao> anterior = null;
             while (true) {
                 String opcao = teclado.nextLine();
                 if (opcao.equalsIgnoreCase("s")) {
@@ -35,9 +37,15 @@ public class SensorApp {
                 boolean avancarMes = opcao.equals("0");
 
                 ArrayList<Medicao> coleta = new ArrayList<>();
-                coleta.add(sensorPH.coletar());
-                coleta.add(sensorTurbidez.coletar());
-                coleta.add(sensorTemperatura.coletar());
+                if (anterior == null) {
+                    coleta.add(sensorPH.coletar());
+                    coleta.add(sensorTurbidez.coletar());
+                    coleta.add(sensorTemperatura.coletar());
+                } else {
+                    coleta.add(sensorPH.coletar(anterior.get(0).getValor()));
+                    coleta.add(sensorTurbidez.coletar(anterior.get(1).getValor()));
+                    coleta.add(sensorTemperatura.coletar(anterior.get(2).getValor()));
+                }
 
                 System.out.println("\n[SENSOR] Enviando uma coleta para " + bairro + "...");
 
@@ -46,6 +54,7 @@ public class SensorApp {
                 System.out.println("[SISTEMA] " + resposta);
 
                 if (resposta.startsWith("Indice AquaMap:")) {
+                    anterior = coleta;
                     System.out.print("Deseja agendar a proxima coleta para daqui a 1 mes? (S/N): ");
                     String agendar = teclado.nextLine();
                     if (agendar.equalsIgnoreCase("s")) {

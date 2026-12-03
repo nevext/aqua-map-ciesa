@@ -143,7 +143,7 @@ SensorApp (terminal, opcional) ──socket, porta 5050──► SistemaApp ─�
 
 ### 6.2 Entradas
 
-O sensor simulado gera valores aleatórios uniformes nas faixas: pH de 6,0 a 9,0; turbidez de 0,5 a 50 NTU; temperatura de 20 a 35 °C. O usuário informa o nome do responsável e o bairro (no máximo 60 caracteres cada) na aba **Sensor** do painel e escolhe entre **Coletar agora** e **Simular próximo mês**; os valores não são digitados, e sim sorteados pelo sistema. No sensor em terminal, cada coleta é enviada por socket como texto: um cabeçalho `COLETA;responsável;bairro` seguido de uma linha `indicador;valor;unidade` por medição. Pelo painel, o navegador envia uma requisição `POST /api/coleta` com o responsável, o bairro e o modo (`normal` ou `proximo_mes`).
+O sensor simulado gera valores que variam pouco em torno de valores típicos (pH 7,2; turbidez 3 NTU; temperatura 25 °C), partindo da coleta anterior do mesmo ponto. Em cerca de 10% das coletas, uma chuva forte simulada soma de 10 a 45 NTU à turbidez. Limites: pH de 6 a 9, turbidez de 0,5 a 50 NTU e temperatura de 20 a 35 °C. A variação segue a distribuição normal, com desvio de 0,2 no pH, 1 NTU na turbidez e 1,2 °C na temperatura. O usuário informa o nome do responsável e o bairro (no máximo 60 caracteres cada) na aba **Sensor** do painel e escolhe entre **Coletar agora** e **Simular próximo mês**; os valores não são digitados, e sim sorteados pelo sistema. No sensor em terminal, cada coleta é enviada por socket como texto: um cabeçalho `COLETA;responsável;bairro` seguido de uma linha `indicador;valor;unidade` por medição. Pelo painel, o navegador envia uma requisição `POST /api/coleta` com o responsável, o bairro e o modo (`normal` ou `proximo_mes`).
 
 ### 6.3 Algoritmo do Índice AquaMap (álgebra linear)
 
@@ -160,13 +160,14 @@ As notas são limitadas ao intervalo [0, 10], formando **n** = (n₁, n₂, n₃
 
   I = **n** · **p** = n₁·(1/3) + n₂·(1/3) + n₃·(1/3)
 
-Classificação: I ≥ 8 → BOA; 5 ≤ I < 8 → REGULAR; I < 5 → RUIM. Trocar o vetor de pesos permite dar mais importância a um indicador sem mudar o resto do algoritmo.
+Classificação: I ≥ 8 → BOA; 5 ≤ I < 8 → REGULAR; I < 5 → RUIM. O pior indicador limita a classificação: com algum indicador fora da faixa adequada, ela é no máximo REGULAR; com alguma nota abaixo de 5 (na turbidez, acima de 25 NTU), é RUIM. Trocar o vetor de pesos permite dar mais importância a um indicador sem mudar o resto do algoritmo.
 
 **Exemplo real (coleta de 24/10/2026, bairro Tarumã):** **x** = (8,99; 31,11; 33,12)
 - n₁ = 10 − 2·(8,99 − 8,5) = 9,03
 - n₂ = 10 − 0,2·31,11 = 3,78
 - n₃ = 10 − 0,5·(33,12 − 30) = 8,44
-- I = (9,03 + 3,78 + 8,44)/3 = **7,08 → REGULAR** (mesmo valor salvo pelo sistema)
+- I = (9,03 + 3,78 + 8,44)/3 = **7,08** (mesmo valor salvo pelo sistema)
+- Classificação: **RUIM**, porque n₂ = 3,78 está abaixo de 5. Essa coleta foi salva como REGULAR, pela regra anterior, que usava só a média.
 
 **Vetor diferença (anomalias).** Para duas coletas consecutivas do mesmo responsável e bairro, calcula-se **Δ** = **x**ₐₜᵤₐₗ − **x**ₐₙₜₑᵣᵢₒᵣ. Há anomalia na componente i se |Δᵢ| ultrapassa o limite: 0,5 no pH, 10 NTU na turbidez e 3 °C na temperatura. Exemplo: entre 24/10 e 24/11/2026, **Δ** = (−2,83; −28,83; −11,57), com anomalia nos três indicadores.
 
@@ -227,6 +228,8 @@ Os testes foram funcionais e manuais (não há testes automatizados): execução
 ## 7. RESULTADOS
 
 > Os casos 1 a 14 foram executados em 28/10/2026 e os casos 15 a 32 em 12/11/2026, em um computador local, com os **dados sintéticos** existentes em `data/david/coletas.csv`. Nos casos 15 a 31, os dados criados pelos testes (responsáveis de teste) foram removidos ao final e os dados originais foram restaurados. O caso 32 usou, além dos dados de `david`, uma coleta de outro responsável (`JP`, bairro "Jorge Texas") registrada pela aba Sensor; essa coleta não faz parte da tabela 7.3.
+
+> Os testes e os dados desta seção são anteriores à mudança do sensor (antes, sorteio uniforme) e da classificação (antes, só pela média). As classificações das tabelas são as registradas na época. Pela regra atual, as coletas da tabela 7.3 seriam RUIM, REGULAR, REGULAR e RUIM, nessa ordem; os índices não mudam.
 
 ### 7.1 Casos de teste
 
@@ -295,7 +298,7 @@ Ranking gerado: turbidez alta (3), variação brusca (3), pH alcalino (2), tempe
 
 ### 7.5 Problemas identificados
 
-1. **O índice pode esconder um indicador ruim.** Na coleta de 24/12/2026 a turbidez (16,58 NTU) está acima do limite de 5 NTU, mas o índice deu 8,77 (BOA), porque a média compensa com as outras notas. O alerta de "Turbidez alta" aparece no painel, mas a cor do mapa fica verde.
+1. **O índice podia esconder um indicador ruim (corrigido).** Na coleta de 24/12/2026 a turbidez (16,58 NTU) está acima do limite de 5 NTU, mas o índice deu 8,77 (BOA), porque a média compensa com as outras notas. O alerta de "Turbidez alta" aparecia no painel, mas a cor do mapa ficava verde. Agora o pior indicador limita a classificação (item 6.3).
 2. **Coordenadas arredondadas** na API (item 7.4).
 3. **Agendamentos duplicados:** `agendamentos.csv` tem a mesma linha repetida três vezes. Não afeta o funcionamento, porque vale a data mais recente.
 4. **Dependência de internet:** o mapa e os gráficos são carregados de CDN.
@@ -312,9 +315,9 @@ Como os dados são sintéticos e só três parâmetros são medidos, **nenhum re
 
 O AquaMap cumpriu o objetivo de organizar medições de qualidade da água e apresentá-las de forma compreensível, rastreável e georreferenciada. O protótipo recebe coletas por rede ou pela aba Sensor do próprio painel, calcula o Índice AquaMap por produto escalar, detecta variações bruscas pelo vetor diferença, guarda o histórico em CSV e XLSX (notificando quando as planilhas são criadas ou atualizadas) e exibe mapa, gráficos, ranking, alertas e recomendações em um painel web. Também permite começar do zero guardando uma cópia de segurança em `data/backup/`. Os 32 casos de teste foram atendidos, o painel respondeu em cerca de 3 ms e o índice calculado coincidiu com o cálculo manual, mostrando na prática a aplicação de conceitos de Álgebra Linear.
 
-O trabalho tem limitações importantes. Os resultados dependem da qualidade das medições, e o sensor atual é simulado. O painel depende de conexão com a internet. A representatividade espacial é limitada: há um ponto por bairro, com coordenadas arredondadas. A média ponderada pode classificar como BOA uma coleta com um indicador fora do limite. Os valores do sensor são sempre sorteados e não há login nem perfis de acesso. Não houve avaliação com usuários. Por tudo isso, o sistema não substitui a análise laboratorial nem declara a potabilidade da água.
+O trabalho tem limitações importantes. Os resultados dependem da qualidade das medições, e o sensor atual é simulado. O painel depende de conexão com a internet. A representatividade espacial é limitada: há um ponto por bairro, com coordenadas arredondadas. O número do índice, por ser uma média, ainda pode parecer alto com um indicador ruim, embora a classificação já seja limitada pelo pior indicador. Os valores do sensor são sempre sorteados e não há login nem perfis de acesso. Não houve avaliação com usuários. Por tudo isso, o sistema não substitui a análise laboratorial nem declara a potabilidade da água.
 
-Como trabalhos futuros, propõe-se: coleta offline com sincronização posterior; integração com sensores físicos calibrados (por exemplo, ESP32 com sondas de pH, turbidez e temperatura); alertas e pesos configuráveis, incluindo uma regra que impeça a classificação BOA quando algum indicador estiver fora do limite; uso da matriz do histórico para médias e tendências; filtros por período e parâmetro; digitação dos valores medidos na aba Sensor; autenticação, perfis de acesso e histórico de alterações para auditoria dos registros; interoperabilidade com bases públicas de qualidade da água; e um aplicativo Android.
+Como trabalhos futuros, propõe-se: coleta offline com sincronização posterior; integração com sensores físicos calibrados (por exemplo, ESP32 com sondas de pH, turbidez e temperatura); alertas e pesos configuráveis; uso da matriz do histórico para médias e tendências; filtros por período e parâmetro; digitação dos valores medidos na aba Sensor; autenticação, perfis de acesso e histórico de alterações para auditoria dos registros; interoperabilidade com bases públicas de qualidade da água; e um aplicativo Android.
 
 ---
 

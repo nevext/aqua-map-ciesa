@@ -44,10 +44,10 @@ public class PainelServidor {
             Pattern.compile("Indice AquaMap: ([0-9.,]+)/10 - (\\w+) \\| Anomalia: (.*)");
 
     private final SistemaAquaMap sistema;
-    // Mesmos sensores simulados e mesmas faixas do SensorApp (terminal).
-    private final Sensor sensorPH = new Sensor("pH", "pH", 6.0, 9.0);
-    private final Sensor sensorTurbidez = new Sensor("Turbidez", "NTU", 0.5, 50.0);
-    private final Sensor sensorTemperatura = new Sensor("Temperatura", "C", 20.0, 35.0);
+    // Mesmos sensores simulados do SensorApp (terminal).
+    private final Sensor sensorPH = Sensor.ph();
+    private final Sensor sensorTurbidez = Sensor.turbidez();
+    private final Sensor sensorTemperatura = Sensor.temperatura();
 
     public PainelServidor(SistemaAquaMap sistema) {
         this.sistema = sistema;
@@ -116,9 +116,16 @@ public class PainelServidor {
         boolean planilhaNova = !Files.exists(Path.of(pasta, "coletas.xlsx"));
 
         ArrayList<Medicao> coleta = new ArrayList<>();
-        coleta.add(sensorPH.coletar());
-        coleta.add(sensorTurbidez.coletar());
-        coleta.add(sensorTemperatura.coletar());
+        RegistroColeta anterior = sistema.buscarUltimaColeta(pessoa, bairro);
+        if (anterior == null) {
+            coleta.add(sensorPH.coletar());
+            coleta.add(sensorTurbidez.coletar());
+            coleta.add(sensorTemperatura.coletar());
+        } else {
+            coleta.add(sensorPH.coletar(anterior.getPh()));
+            coleta.add(sensorTurbidez.coletar(anterior.getTurbidez()));
+            coleta.add(sensorTemperatura.coletar(anterior.getTemperatura()));
+        }
 
         boolean avancarMes = "proximo_mes".equals(campos.get("modo"));
         String mensagem = sistema.receberColeta(pessoa, bairro, coleta, avancarMes);

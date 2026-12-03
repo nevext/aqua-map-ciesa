@@ -26,7 +26,7 @@ SensorApp (opcional, no terminal) ──(socket, porta 5050)──► SistemaApp
 
 ## Aba Sensor
 
-Substitui o terminal do sensor. Os valores são **sorteados**, como no terminal: pH de 6 a 9, turbidez de 0,5 a 50 NTU e temperatura de 20 a 35 °C.
+Substitui o terminal do sensor. Os valores são **simulados**, como no terminal: variam pouco em torno de valores típicos (pH 7,2; turbidez 3 NTU; temperatura 25 °C), partindo da coleta anterior do mesmo ponto. Em cerca de 10% das coletas, uma chuva forte simulada soma de 10 a 45 NTU à turbidez. Limites: pH de 6 a 9, turbidez de 0,5 a 50 NTU e temperatura de 20 a 35 °C. O terminal só conhece as coletas da própria sessão, então a primeira parte dos valores típicos.
 
 | No terminal (`SensorApp`) | Na aba Sensor |
 |---|---|
@@ -94,7 +94,9 @@ O **Índice AquaMap** é a média das notas (0 a 10) dos três indicadores: 8 ou
 | Turbidez | 0,2 ponto por NTU |
 | Temperatura | 0,5 ponto por °C fora da faixa 20 a 30 °C |
 
-Como é uma média, uma nota boa pode esconder um indicador ruim: por isso o painel mostra a régua de cada indicador e os alertas separados.
+O pior indicador limita a classificação: com algum indicador fora da faixa adequada, ela é no máximo REGULAR; com alguma nota abaixo de 5 (na turbidez, acima de 25 NTU), é RUIM. Coletas salvas antes desta regra mantêm a classificação antiga.
+
+O número do índice continua sendo a média: por isso o painel mostra a régua de cada indicador e os alertas separados.
 
 # Alertas
 

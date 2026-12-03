@@ -491,8 +491,9 @@
           <li><strong>Temperatura:</strong> perde 0,5 ponto para cada °C fora da faixa 20–30 °C.</li>
         </ul>
         <p>O índice é a <strong>média das três notas</strong>. Classificação: <span style="color:var(--verde)">BOA</span> ≥ 8, <span style="color:var(--amarelo)">REGULAR</span> de 5 a 8, <span style="color:var(--vermelho)">RUIM</span> &lt; 5.</p>
-        <p><em>Exemplo:</em> pH 8,99, turbidez 31,11 NTU e 33,12 °C dão notas 9,03, 3,78 e 8,44. A média é <strong>7,08 (REGULAR)</strong>.</p>
-        <p><strong>Atenção:</strong> como o índice é uma média, uma nota boa pode esconder um indicador ruim. Por isso olhe sempre os alertas, mesmo quando o ponto no mapa está verde.</p>
+        <p><strong>O pior indicador limita a classificação:</strong> com algum indicador fora da faixa adequada, o resultado é no máximo REGULAR; com alguma nota abaixo de 5 (na turbidez, acima de 25 NTU), é RUIM, mesmo que a média seja alta.</p>
+        <p><em>Exemplo:</em> pH 8,99, turbidez 31,11 NTU e 33,12 °C dão notas 9,03, 3,78 e 8,44. A média é <strong>7,08</strong>, mas a nota da turbidez está abaixo de 5: a classificação é <strong>RUIM</strong>.</p>
+        <p><strong>Atenção:</strong> o número do índice é uma média e pode parecer alto mesmo com um indicador ruim. Olhe também a classificação e os alertas. Uma classificação BOA não atesta que a água é potável.</p>
       </article>
     </section>
 
@@ -525,7 +526,7 @@
             <span class="acao-ico">⏭️</span>
             <span><strong>Simular próximo mês</strong><small>Registra a coleta com a data de 1 mês depois da anterior (a opção 0 do terminal). Use na demonstração para montar o histórico.</small></span>
           </button>
-          <p class="dica" style="margin:4px 0 0">Valores sorteados: pH de 6 a 9, turbidez de 0,5 a 50 NTU e temperatura de 20 a 35 °C. Para usar o sensor basta o sistema estar ligado (<code>sistema.cmd</code>); o <code>sensor.cmd</code> não é mais necessário.</p>
+          <p class="dica" style="margin:4px 0 0">Valores simulados: perto de pH 7,2, turbidez 3 NTU e 25 °C, com pequena variação a partir da coleta anterior. Em cerca de 10% das coletas, uma chuva forte simulada eleva a turbidez (até 50 NTU). Para usar o sensor basta o sistema estar ligado (<code>sistema.cmd</code>); o <code>sensor.cmd</code> não é mais necessário.</p>
         </div>
       </div>
 
@@ -593,6 +594,7 @@
   }
   function nomeBairro(b) { return String(b).replace(/(^|\s)\S/g, m => m.toUpperCase()); }
   function limitar(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  // So para medias e notas isoladas. A classificacao de cada coleta vem pronta do Java (RegrasQualidade.classificar).
   function classificar(v) { return v >= 8 ? 'BOA' : v >= 5 ? 'REGULAR' : 'RUIM'; }
   function dataCurta(s) { return s.slice(0, 10); }
   function foraDaFaixa(k, x) { return x < FAIXAS[k].faixa[0] || x > FAIXAS[k].faixa[1]; }
@@ -720,7 +722,7 @@
         tooltip: {
           callbacks: {
             title: it => { const c = vista[it[0].dataIndex]; return c ? `${c.data} · ${c.responsavel} · ${nomeBairro(c.bairro)}` : ''; },
-            label: c => `Índice ${fmt(c.parsed.y)} (${classificar(c.parsed.y)})`,
+            label: c => `Índice ${fmt(c.parsed.y)} (${vista[c.dataIndex] ? vista[c.dataIndex].classificacao : classificar(c.parsed.y)})`,
             afterBody: it => { const c = vista[it[0].dataIndex]; return c
               ? [`pH ${fmt(c.ph)}`, `Turbidez ${fmt(c.turbidez, 1)} NTU`, `Temperatura ${fmt(c.temperatura, 1)} °C`] : []; }
           }
@@ -799,6 +801,13 @@
       </div>`;
   }
 
+  // Explica quando a classificacao e pior do que a media sozinha indicaria.
+  function motivoRebaixada(c) {
+    if (c.classificacao === classificar(c.indice)) return '';
+    const culpados = Object.keys(FAIXAS).filter(k => c.classificacao === 'RUIM' ? nota(k, c[k]) < 5 : foraDaFaixa(k, c[k]));
+    return culpados.length ? `<br>Classificação limitada a <strong>${c.classificacao}</strong> por: ${culpados.map(k => FAIXAS[k].nome).join(', ')}` : '';
+  }
+
   function desenharFoco() {
     const c = coletaFoco();
     $('foco-limpar').hidden = !bairroFoco;
@@ -813,7 +822,7 @@
       moverAgulha(0);
       return;
     }
-    const cls = classificar(c.indice);
+    const cls = c.classificacao;
     $('foco-titulo').textContent = `${nomeBairro(c.bairro)} · ${dataCurta(c.data)}`;
     $('indicadores').innerHTML = ['ph', 'turbidez', 'temperatura'].map(k => linhaIndicador(k, c[k])).join('');
     const notas = ['ph', 'turbidez', 'temperatura'].map(k => nota(k, c[k]));
@@ -821,7 +830,7 @@
     $('gauge-num').style.color = COR_TEXTO[cls];
     $('gauge-chip').textContent = cls;
     $('gauge-chip').style.background = CORES[cls];
-    $('gauge-formula').innerHTML = `Média das 3 notas: (${notas.map(n => fmt(n)).join(' + ')}) ÷ 3`;
+    $('gauge-formula').innerHTML = `Média das 3 notas: (${notas.map(n => fmt(n)).join(' + ')}) ÷ 3` + motivoRebaixada(c);
     moverAgulha(c.indice);
   }
 
@@ -927,8 +936,8 @@
     const melhor = v.reduce((a, c) => c.indice > a.indice ? c : a);
     const pior = v.reduce((a, c) => c.indice < a.indice ? c : a);
     cartaoResumo('m-medio', fmt(medio), classificar(medio), `${classificar(medio)} · média de ${v.length} coleta(s)`);
-    cartaoResumo('m-melhor', fmt(melhor.indice), classificar(melhor.indice), `${dataCurta(melhor.data)} · ${nomeBairro(melhor.bairro)}`);
-    cartaoResumo('m-pior', fmt(pior.indice), classificar(pior.indice), `${dataCurta(pior.data)} · ${nomeBairro(pior.bairro)}`);
+    cartaoResumo('m-melhor', fmt(melhor.indice), melhor.classificacao, `${dataCurta(melhor.data)} · ${nomeBairro(melhor.bairro)}`);
+    cartaoResumo('m-pior', fmt(pior.indice), pior.classificacao, `${dataCurta(pior.data)} · ${nomeBairro(pior.bairro)}`);
     if (v.length < 2) { cartaoResumo('m-tend', '—', null, 'é preciso ao menos 2 coletas'); return; }
     const d = v[v.length - 1].indice - v[v.length - 2].indice;
     const estavel = Math.abs(d) < 0.05;
@@ -980,7 +989,7 @@
     const caixa = $('tabela');
     if (!v.length) { caixa.innerHTML = '<p class="vazio">Sem coletas ainda.</p>'; return; }
     const linhas = v.slice(-10).reverse().map(c => {
-      const cls = classificar(c.indice);
+      const cls = c.classificacao;
       const cel = k => `<td class="${foraDaFaixa(k, c[k]) ? 'fora' : ''}">${fmt(c[k], FAIXAS[k].casas)}</td>`;
       return `<tr><td>${esc(dataCurta(c.data))}</td><td>${esc(c.responsavel)}</td><td>${esc(nomeBairro(c.bairro))}</td>${cel('ph')}${cel('turbidez')}${cel('temperatura')}
         <td><span class="chip" style="background:${CORES[cls]}">${fmt(c.indice)} · ${cls}</span></td></tr>`;
@@ -1006,7 +1015,7 @@
     const hoje = hojeIso(), fb = $('filtroBairro').value, fr = $('filtroResponsavel').value;
     const linhas = [...grupos.values()].map(g => {
       const selecionada = (fb || fr) && (!fb || g.bairro.toLowerCase() === fb) && (!fr || g.responsavel.toLowerCase() === fr);
-      const cls = classificar(g.ultima.indice);
+      const cls = g.ultima.classificacao;
       const ag = dados.agendamentos.find(a => a.pessoa.toLowerCase() === g.responsavel.toLowerCase() && a.bairro.toLowerCase() === g.bairro.toLowerCase());
       const proxima = !ag ? 'não agendada' : ag.data > hoje ? dataBr(ag.data) : `${dataBr(ag.data)} (liberada)`;
       return `<tr class="clicavel ${selecionada ? 'selecionada' : ''}" data-bairro="${esc(g.bairro.toLowerCase())}" data-resp="${esc(g.responsavel.toLowerCase())}">
@@ -1038,7 +1047,7 @@
     const varios = new Set(v.map(c => c.bairro)).size > 1;
     graficoIndice.data.labels = v.map(c => dataCurta(c.data) + (varios ? ' · ' + nomeBairro(c.bairro) : ''));
     graficoIndice.data.datasets[0].data = v.map(c => c.indice);
-    graficoIndice.data.datasets[0].pointBackgroundColor = v.map(c => CORES[classificar(c.indice)]);
+    graficoIndice.data.datasets[0].pointBackgroundColor = v.map(c => CORES[c.classificacao]);
     graficoIndice.update();
     desenharIndicadorGrafico(graficoPh, 'ph', v, 'g-ph-chip', 'g-ph-valor');
     desenharIndicadorGrafico(graficoTurbidez, 'turbidez', v, 'g-turbidez-chip', 'g-turbidez-valor');

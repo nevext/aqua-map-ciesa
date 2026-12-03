@@ -63,7 +63,8 @@ Sugestão: dividir em **3 slides visuais** (5A, 5B, 5C) em vez de um só, porque
 
 **Produto interno (cálculo do índice):**
 - Vetor de pesos **w = (⅓ ; ⅓ ; ⅓)**
-- **Índice = n · w = (9,03 + 3,78 + 8,44) / 3 = 7,08 → REGULAR**
+- **Índice = n · w = (9,03 + 3,78 + 8,44) / 3 = 7,08**
+- Classificação: **RUIM**. A média daria REGULAR, mas o pior indicador limita: a nota da turbidez (3,78) está abaixo de 5. É uma regra aplicada depois do produto interno.
 
 **Vetor diferença (alertas):**
 - Entre duas coletas: **Δ = x_atual − x_anterior**
@@ -104,7 +105,7 @@ Porque cada indicador é pontuado sozinho. Os zeros fora da diagonal dizem que o
 Montar a matriz m × 3 do histórico, calcular a **matriz de covariância** e seus autovalores (análise de componentes principais) para ver quais indicadores variam juntos. A base (`matrizHistorico`) já existe, mas isso **não foi implementado**.
 
 **5. "O índice é confiável para dizer se a água é potável?"**
-Não. São só três parâmetros, o sensor é simulado e a média pode esconder um indicador ruim. Exemplo real: em 24/12/2026 a turbidez foi 16,58 NTU (acima do limite de 5), mas o índice deu 8,77 (BOA). Por isso o painel mostra os alertas separadamente.
+Não. São só três parâmetros, e o sensor é simulado. Além disso, a média sozinha pode esconder um indicador ruim. Exemplo real: em 24/12/2026 a turbidez foi 16,58 NTU (acima do limite de 5), mas o índice deu 8,77 e a regra antiga classificou como BOA. Na regra atual, o pior indicador limita a classificação e essa coleta seria REGULAR. O painel também mostra os alertas separadamente.
 
 ---
 
@@ -125,7 +126,7 @@ Não. São só três parâmetros, o sensor é simulado e a média pode esconder 
 | 9 | **Cartilha** | "Linguagem simples para a comunidade; explica como o índice é calculado." |
 
 **Dicas:**
-- Os valores são **sorteados**, então cada demonstração dá números diferentes. Tenha o exemplo do slide 5B pronto com números reais (24/10/2026, índice 7,08).
+- Os valores são **simulados com variação aleatória**, então cada demonstração dá números diferentes. A maioria das coletas sai BOA; a chuva forte (turbidez alta) aparece em cerca de 1 a cada 10, então pode ser preciso simular vários meses para mostrar um alerta. Tenha o exemplo do slide 5B pronto com números reais (24/10/2026, índice 7,08).
 - Se a coleta normal for recusada com "ainda não liberada", é porque existe um agendamento para aquele ponto: use **Simular próximo mês**.
 - O bairro precisa ter o mesmo nome de `data/comunidades.csv` (`taruma`, sem acento) para o ponto aparecer no mapa.
 
