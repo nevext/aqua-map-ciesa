@@ -1216,7 +1216,7 @@
       lead: 'Mantenha a calma e siga estes passos:',
       corpo: cartoes(2, [['1', 'Pare de beber', 'Troque por água segura e avise quem também bebeu.'], ['2', 'Observe', 'Fique de olho em diarreia, vômito, febre e dor de barriga.'],
         ['3', 'Hidrate-se', 'Com diarreia, tome soro de reidratação oral aos poucos. Peça na unidade de saúde.'], ['4', 'Procure ajuda', 'Teve sintomas? Vá à unidade de saúde. Não se medique por conta própria.']])
-        + '<div class="livro-dica perigo"><strong>Urgência, ligue 192:</strong> sangue nas fezes, vômito que não para, desmaio, confusão, boca seca com muita sede ou não conseguir beber.<br><strong>Produto químico:</strong> Disque-Intoxicação 0800 722 6001.</div>' },
+        + '<div class="livro-dica perigo"><strong>Urgência, ligue 192:</strong> sangue nas fezes, vômito que não para, desmaio, confusão, boca seca com muita sede ou não conseguir beber.<br><strong>Produto químico:</strong> Disque-Intoxicação 0800 722 6001 ou, em Manaus, (92) 3305-4702.</div>' },
     { t: 'O que a poluição faz com o rio', arte: 'rio', cor: '#2f6f4f',
       lead: 'O que cai no rio ou no igarapé volta para a nossa casa.',
       corpo: cartoes(2, [['🚽', 'Esgoto', 'Leva micróbios e tira o oxigênio de que os peixes precisam.'], ['🗑️', 'Lixo', 'Entope igarapés, piora alagamentos e machuca animais.'],
@@ -1232,7 +1232,7 @@
     { t: 'E a água que você bebeu?', arte: 'teste', cor: '#147a8a',
       lead: 'Agora que você já sabe cuidar da água, responda 10 perguntas e veja se a que você bebeu pode estar contaminada.',
       corpo: `<button type="button" class="livro-cta nao-imprimir" data-cartilha="risco">🩺 Medir meu risco →</button>
-        <div class="livro-cards" style="--n:1"><div class="livro-card"><strong>Guarde estes telefones</strong><span>🚑 SAMU: <b>192</b><br>☎️ Disque-Intoxicação: <b>0800 722 6001</b><br>🏥 Disque Saúde: <b>136</b></span></div>
+        <div class="livro-cards" style="--n:1"><div class="livro-card"><strong>Guarde estes telefones</strong><span>🚑 SAMU: <b>192</b><br>☎️ Disque-Intoxicação: <b>0800 722 6001</b> · Manaus (CIT/AM): <b>(92) 3305-4702</b><br>🏥 Disque Saúde: <b>136</b></span></div>
         <div class="livro-card"><strong>Fontes</strong><span>Ministério da Saúde: Qualidade da água para consumo humano (2018) e Orientações em situação de enchentes. Secretaria da Saúde do Paraná: Guia para doença diarreica aguda. Manual MSD: A água no corpo. Fiocruz: mercúrio em peixes (2023). Embrapa: mata ciliar. Portaria GM/MS nº 888/2021.</span></div></div>
         <div class="livro-dica">Material educativo. Não substitui atendimento de saúde nem análise de laboratório.</div>` }
   ];
@@ -1401,7 +1401,7 @@
     const planoHtml = plano.map(([dia, tarefa]) => `<div class="risco-dia"><strong>${dia}</strong><span>${tarefa}</span></div>`).join('');
     const tituloDicas = r.atencao.length ? 'Comece por aqui' : 'Nada urgente: mantenha os cuidados';
     const bons = `<ul>${r.bons.map(i => `<li>${i.p.bom}</li>`).join('')}</ul>`;
-    const ajuda = '<div class="aviso-caixa"><strong>Onde pedir ajuda:</strong> SAMU 192 · Disque-Intoxicação 0800 722 6001 · Disque Saúde 136 · unidade de saúde mais próxima.</div>';
+    const ajuda = '<div class="aviso-caixa"><strong>Onde pedir ajuda:</strong> SAMU 192 · Disque-Intoxicação 0800 722 6001 ou (92) 3305-4702 (Manaus) · Disque Saúde 136 · unidade de saúde mais próxima.</div>';
     const tardios = '<p>Hepatite A e leptospirose podem levar semanas para dar sinais. Se adoecer depois, conte no atendimento que bebeu essa água.</p>';
     const caixa = $('risco-resultado');
     // .risco-tela: resumo que cabe na janela. .risco-relatorio: versao completa, so para o PDF.
