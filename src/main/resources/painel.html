@@ -1209,9 +1209,9 @@
         <div class="livro-dica perigo">Ferver ou usar cloro <strong>não remove</strong> combustível, veneno ou metais. Nesse caso, não beba.</div>` },
     { t: 'Como limpar a caixa d\'água', arte: 'caixa', cor: '#1f5fa0',
       lead: 'A cada 6 meses. É tarefa de adulto, em lugar seguro:',
-      corpo: cartoes(3, [['1', 'Feche', 'Feche a entrada, deixe um palmo de água e tampe a saída.'], ['2', 'Esfregue', 'Use esponja ou escova que não seja de aço. Sem sabão.'], ['3', 'Esvazie', 'Retire toda a água suja com balde, pá de plástico e pano.'],
-        ['4', 'Desinfete', 'Encha até a metade, ponha água sanitária e esfregue de novo.'], ['5', 'Escoe', 'Solte essa água pelas torneiras. Não beba: use no piso.'], ['6', 'Tampe e encha', 'Lave a tampa, feche bem e abra a entrada.']])
-        + '<div class="livro-dica"><strong>Água sanitária:</strong> 10 colheres de sopa para caixa de 500 litros e 20 para 1.000 litros. Nunca misture com outro produto.</div>' },
+      corpo: cartoes(3, [['1', 'Feche', 'Feche a entrada, deixe um palmo de água e tampe a saída com pano.'], ['2', 'Esfregue', 'Use esponja ou escova que não seja de aço. Sem sabão.'], ['3', 'Retire a sujeira', 'Use balde, pá e panos limpos até a caixa ficar limpa.'],
+        ['4', 'Desinfete', 'Encha a caixa, feche a entrada e ponha a água sanitária.'], ['5', 'Espere 2 horas', 'Abra a saída, solte um pouco nas torneiras e feche. Não use a água.'], ['6', 'Troque a água', 'Esvazie tudo (serve para o piso), encha de novo e tampe bem.']])
+        + '<div class="livro-dica"><strong>Água sanitária (2,0% a 2,5%, sem perfume):</strong> 1 litro para cada 1.000 litros, ou meio litro para caixa de 500. Use luvas e botas, não misture com outro produto e anote a data.</div>' },
     { t: 'Bebi água ruim, e agora?', arte: 'socorro', cor: '#b3322e',
       lead: 'Mantenha a calma e siga estes passos:',
       corpo: cartoes(2, [['1', 'Pare de beber', 'Troque por água segura e avise quem também bebeu.'], ['2', 'Observe', 'Fique de olho em diarreia, vômito, febre e dor de barriga.'],
@@ -1221,7 +1221,7 @@
       lead: 'O que cai no rio ou no igarapé volta para a nossa casa.',
       corpo: cartoes(2, [['🚽', 'Esgoto', 'Leva micróbios e tira o oxigênio de que os peixes precisam.'], ['🗑️', 'Lixo', 'Entope igarapés, piora alagamentos e machuca animais.'],
         ['🌳', 'Desmatamento', 'Sem mata na margem, a terra desce e a água fica turva.'], ['⚗️', 'Garimpo e veneno', 'O mercúrio se acumula nos peixes e chega a quem come.']])
-        + '<div class="livro-dica"><strong>Faça sua parte:</strong> lixo no lixo, óleo de cozinha na garrafa para reciclar, mata da margem em pé e denúncia de esgoto irregular à prefeitura.</div>' },
+        + '<div class="livro-dica"><strong>Faça sua parte:</strong> lixo no lixo, óleo usado em garrafa fechada no ponto de coleta, mata da margem em pé e denúncia de esgoto irregular à prefeitura.</div>' },
     { t: 'A água do nosso bairro', arte: 'bairro', cor: '#147a8a',
       lead: 'Veja como a nota da água mudou nas últimas coletas.', corpo: '<div id="livro-grafico"></div>' },
     { t: 'Entenda os números', arte: 'numeros', cor: '#0b3d47',
@@ -1233,7 +1233,7 @@
       lead: 'Agora que você já sabe cuidar da água, responda 10 perguntas e veja se a que você bebeu pode estar contaminada.',
       corpo: `<button type="button" class="livro-cta nao-imprimir" data-cartilha="risco">🩺 Medir meu risco →</button>
         <div class="livro-cards" style="--n:1"><div class="livro-card"><strong>Guarde estes telefones</strong><span>🚑 SAMU: <b>192</b><br>☎️ Disque-Intoxicação: <b>0800 722 6001</b><br>🏥 Disque Saúde: <b>136</b></span></div>
-        <div class="livro-card"><strong>Fontes</strong><span>Ministério da Saúde: Orientações à população em situação de enchentes. Secretaria da Saúde do Paraná: Guia para doença diarreica aguda. Sanepar: Limpeza de caixa-d'água. Portaria GM/MS nº 888/2021.</span></div></div>
+        <div class="livro-card"><strong>Fontes</strong><span>Ministério da Saúde: Qualidade da água para consumo humano (2018) e Orientações em situação de enchentes. Secretaria da Saúde do Paraná: Guia para doença diarreica aguda. Manual MSD: A água no corpo. Fiocruz: mercúrio em peixes (2023). Embrapa: mata ciliar. Portaria GM/MS nº 888/2021.</span></div></div>
         <div class="livro-dica">Material educativo. Não substitui atendimento de saúde nem análise de laboratório.</div>` }
   ];
   PAGINAS[0].corpo = `<div class="livro-sumario">${PAGINAS.slice(1).map((p, i) => `<button type="button" data-pagina="${i + 1}"><b>${i + 1}</b><span>${p.t}</span></button>`).join('')}</div>`;
