@@ -242,64 +242,80 @@
   .toast code { font-size: .8rem; word-break: break-all; }
   @keyframes toast-entra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
-  /* ---------- cartilha ---------- */
-  .cartilha { max-width: 760px; line-height: 1.65; font-size: .97rem; }
-  .cartilha h3 { color: var(--lateral); margin-top: 1.6em; }
-  .cartilha .destaque-dinamico {
-    background: linear-gradient(90deg, #e0f4f8, #f0fafc); border-left: 4px solid var(--lateral-ativo);
-    padding: 14px 16px; margin: 20px 0; border-radius: 0 8px 8px 0; font-weight: 500;
-  }
-  .cartilha ul { padding-left: 1.2em; }
+  /* ---------- cartilha: cabe inteira na tela, sem rolagem. A letra acompanha o tamanho da janela (medidas em em). ---------- */
+  #tela-cartilha.ativa { display: flex; flex-direction: column; gap: 1em; height: calc(100vh - 48px); margin-bottom: -12px; font-size: clamp(11.5px, min(2.05vh, 1.1vw), 21px); line-height: 1.45; }
+  #tela-cartilha .painel { padding: 1em 1.2em; min-width: 0; min-height: 0; }
+  #tela-cartilha h3 { font-size: 1.15em; }
+  #tela-cartilha p { margin: 0; }
+  #tela-cartilha button { font: inherit; cursor: pointer; }
+  #tela-cartilha button:focus-visible { outline: 3px solid #7ee0f0; outline-offset: 2px; }
+  #tela-cartilha [hidden] { display: none !important; }
+  .cart-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6em; }
+  .cart-topo .titulo-tela { margin: 0; font-size: 1.7em; }
+  .abas { display: flex; flex-wrap: wrap; gap: .6em; }
+  .abas button, .cart-btn { padding: .55em 1.1em; border-radius: 10px; border: 1px solid var(--lateral-ativo); background: #fff; color: var(--lateral); font-weight: 600 !important; }
+  .abas button[aria-pressed="true"], .cart-btn.cheio { background: var(--lateral-ativo); color: #fff; }
+  .cart-parte { flex: 1; min-height: 0; display: grid; gap: 1em; }
 
-  /* ---------- cartilha: medir meu risco ---------- */
-  .abas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-  .abas button { padding: 11px 20px; border-radius: 10px; border: 1px solid var(--lateral-ativo); background: #fff; color: var(--lateral); font: inherit; font-weight: 600; cursor: pointer; }
-  .abas button[aria-pressed="true"] { background: var(--lateral-ativo); color: #fff; }
-  .risco-chamada { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; max-width: 760px; margin-bottom: 16px; padding: 18px 20px; border-radius: 14px; background: var(--lateral); color: #fff; }
-  .risco-chamada strong { display: block; font-size: 1.15rem; }
-  .risco-chamada span { font-size: .9rem; opacity: .9; }
-  .risco-chamada button { padding: 11px 18px; border: none; border-radius: 10px; background: #fff; color: var(--lateral); font: inherit; font-weight: 700; cursor: pointer; }
-  .risco-grade { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
-  .risco-grade[hidden] { display: none; }
-  .risco-grade aside { position: sticky; top: 20px; line-height: 1.55; font-size: .9rem; }
-  .risco-grade aside ul { padding-left: 1.2em; }
-  .risco-pergunta { margin: 0 0 16px; min-width: 0; }
-  .risco-pergunta.falta { border-color: var(--vermelho); }
-  .risco-pergunta legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-size: 1.08rem; font-weight: 700; color: var(--lateral); }
-  .risco-pergunta legend small { display: block; margin-bottom: 4px; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
-  .risco-opcoes { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .risco-opcoes label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 10px; background: #fafcfd; font-size: .93rem; line-height: 1.45; cursor: pointer; }
-  .risco-opcoes label:hover { border-color: var(--lateral-ativo); }
-  .risco-opcoes label:has(input:checked) { border-color: var(--lateral-ativo); background: #e3f1f4; }
-  .risco-opcoes label:focus-within { outline: 3px solid #bfe9f0; }
-  .risco-opcoes input { margin: 3px 0 0; flex-shrink: 0; accent-color: var(--lateral-ativo); }
-  .risco-fim { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  .risco-fim [role=alert] { flex-basis: 100%; margin: 0; color: #b3322e; font-weight: 600; font-size: .88rem; }
-  .risco-fim [role=alert]:empty { display: none; }
-  .risco-relatorio { max-width: 860px; line-height: 1.6; }
-  .risco-relatorio h3 { margin: 26px 0 10px; }
-  .risco-relatorio header { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
-  .risco-placar { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; margin: 20px 0; }
-  .risco-num { font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--c); }
-  .risco-num small { font-size: 1.1rem; color: var(--texto-suave); }
-  .risco-placar h2 { margin: 0 0 6px; font-size: 1.35rem; color: var(--c); }
-  .risco-placar p { margin: 0 0 12px; }
-  .risco-barra { height: 10px; border-radius: 99px; overflow: hidden; background: #e6eef2; }
+  #cartilha-ler { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1.1fr 1fr; }
+  .cart-chamada { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1.5em; padding: 1em 1.4em; border-radius: 14px; background: var(--lateral); color: #fff; }
+  .cart-chamada strong { display: block; font-size: 1.35em; }
+  .cart-chamada button { flex-shrink: 0; padding: .7em 1.3em; border: none; border-radius: 10px; background: #fff; color: var(--lateral); font-weight: 700 !important; }
+  .cart-card { display: flex; flex-direction: column; justify-content: space-evenly; gap: .4em; border-top: 4px solid var(--c, var(--lateral-ativo)) !important; }
+  .cart-ideal { font-size: 1.9em; font-weight: 800; line-height: 1.1; color: var(--c); }
+  .cart-ideal small { font-size: .5em; font-weight: 600; color: var(--texto-suave); }
+  .cart-nivel { display: grid; grid-template-columns: 6.5em 1fr; gap: .7em; align-items: center; }
+  .cart-nivel b { padding: .15em 0; border-radius: 99px; color: #fff; text-align: center; font-size: .9em; }
+
+  .risco-passo { display: flex; flex-direction: column; gap: 1.2em; padding: 1.6em 2em !important; }
+  .risco-trilha { display: grid; grid-template-columns: repeat(10, 1fr); gap: .4em; }
+  .risco-trilha i { height: .5em; border-radius: 99px; background: #e6eef2; }
+  .risco-trilha i.feito { background: var(--lateral-ativo); }
+  .risco-passo small { color: var(--texto-suave); font-weight: 600; }
+  .risco-passo h3 { font-size: 1.9em !important; line-height: 1.25; outline: none; }
+  .risco-opcoes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 1em; }
+  .risco-opcoes button { display: flex; align-items: center; gap: 1em; padding: .8em 1.4em; border: 2px solid var(--borda); border-radius: 14px; background: #fafcfd; color: var(--texto); text-align: left; font-size: 1.2em !important; }
+  .risco-opcoes button:hover, .risco-opcoes button[aria-pressed="true"] { border-color: var(--lateral-ativo); background: #e3f1f4; }
+  .risco-opcoes b { flex-shrink: 0; width: 2em; height: 2em; display: grid; place-items: center; border-radius: 50%; background: var(--lateral); color: #fff; }
+  .risco-pe { display: flex; justify-content: space-between; align-items: center; gap: 1em; color: var(--texto-suave); font-size: .9em; }
+
+  .risco-tela { height: 100%; display: grid; grid-template-columns: 1fr 1.25fr 1.05fr; gap: 1em; }
+  .risco-tela > div { display: flex; flex-direction: column; justify-content: space-between; gap: .6em; }
+  .risco-veredito { border-top: 6px solid var(--b) !important; }
+  .risco-veredito h2 { margin: 0; font-size: 1.45em; line-height: 1.25; color: var(--c); }
+  .risco-tela .aviso-caixa { margin: 0; font-size: .92em; }
+  .risco-tela .risco-item { margin: 0; }
+  .risco-tela .dica { font-size: .82em; }
+  .risco-num { font-size: 3.4em; font-weight: 800; line-height: 1; color: var(--c); }
+  .risco-num small { font-size: .35em; color: var(--texto-suave); }
+  .risco-barra { height: .6em; border-radius: 99px; overflow: hidden; background: #e6eef2; }
   .risco-barra i { display: block; height: 100%; background: var(--b); }
-  .risco-item { margin-bottom: 14px; padding-left: 14px; border-left: 3px solid var(--b); break-inside: avoid; }
-  .risco-item p { margin: 3px 0 0; }
-  .risco-dia { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--borda); break-inside: avoid; }
-  @media (max-width: 1180px) { .risco-grade { grid-template-columns: 1fr; } .risco-grade aside { position: static; order: -1; } }
-  @media (max-width: 640px) { .risco-opcoes, .risco-placar { grid-template-columns: 1fr; } }
+  .risco-item { margin-bottom: 14px; padding-left: .9em; border-left: 3px solid var(--b); break-inside: avoid; }
+  .risco-dia { display: grid; grid-template-columns: 5.5em 1fr; gap: .7em; padding: .5em 0; border-bottom: 1px solid var(--borda); break-inside: avoid; }
+  .risco-relatorio { display: none; }
+  /* celular: nao ha espaco para colunas, entao empilha */
+  @media screen and (max-width: 960px) {
+    #tela-cartilha.ativa { height: auto; margin: 0; font-size: 15px; }
+    #cartilha-ler, .risco-tela, .risco-opcoes { grid-template-columns: 1fr; grid-template-rows: none; }
+    .cart-chamada { flex-wrap: wrap; }
+    .risco-passo { padding: 1.2em !important; }
+    .risco-passo h3 { font-size: 1.4em !important; }
+    .risco-opcoes button { font-size: 1em !important; }
+  }
   @media print {
     .lateral, #toasts, .nao-imprimir { display: none !important; }
     body { background: #fff; }
-    .tela.ativa { animation: none; }
-    .app { display: block; }
+    .app, #tela-cartilha.ativa, #tela-cartilha .cart-parte { display: block; height: auto; }
+    #tela-cartilha.ativa { animation: none; font-size: 13.5px; }
     .principal { margin: 0 !important; padding: 0 !important; }
-    .risco-relatorio { max-width: none; font-size: .85rem; line-height: 1.45; }
-    .aviso-caixa { break-inside: avoid; }
     .painel { border: none; box-shadow: none; }
+    .aviso-caixa { break-inside: avoid; }
+    .risco-relatorio { display: block; }
+    .risco-relatorio h3 { margin: 20px 0 8px; }
+    .risco-relatorio header { padding-bottom: 10px; border-bottom: 1px solid var(--borda); }
+    .risco-placar { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; margin: 18px 0; }
+    .risco-placar h2 { margin: 0 0 6px; color: var(--c); }
+    .risco-placar p { margin: 0 0 10px !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
@@ -518,74 +534,57 @@
 
     <!-- ================= CARTILHA ================= -->
     <section id="tela-cartilha" class="tela">
-      <h2 class="titulo-tela nao-imprimir">Cartilha Educacional</h2>
-      <p class="subtitulo-tela nao-imprimir">Conceitos, saúde e um teste para saber se a água que você bebeu era boa ou ruim.</p>
-      <div class="abas nao-imprimir">
-        <button type="button" data-cartilha="ler" aria-pressed="true">📖 Ler a cartilha</button>
-        <button type="button" data-cartilha="risco" aria-pressed="false">🩺 Medir meu risco</button>
-      </div>
-
-      <div id="cartilha-risco" hidden>
-        <div class="risco-grade" id="risco-teste">
-          <form id="risco-form" novalidate>
-            <div id="risco-perguntas"></div>
-            <div class="painel risco-fim">
-              <div><strong id="risco-contador"></strong><br><span class="dica">Suas respostas ficam só neste navegador. Nada é enviado nem salvo.</span></div>
-              <button type="submit" class="btn-pequeno">Ver meu resultado</button>
-              <p role="alert" id="risco-erro"></p>
-            </div>
-          </form>
-          <aside>
-            <div class="painel">
-              <h3>A água que você bebeu era boa?</h3>
-              <p>Pense na <strong>última água que você bebeu</strong> e que deixou dúvida. Leva cerca de 3 minutos.</p>
-              <strong>O que você recebe</strong>
-              <ul>
-                <li>Índice de risco de 0 a 100.</li>
-                <li>Nível: baixo, moderado ou alto.</li>
-                <li>O que fazer, em ordem de importância.</li>
-                <li>Cuidados para os próximos 7 dias.</li>
-                <li>Relatório para salvar em PDF.</li>
-              </ul>
-              <div class="aviso-caixa" style="margin:0"><strong>Importante:</strong> o teste é educativo. Não é diagnóstico médico nem análise de laboratório.</div>
-            </div>
-          </aside>
+      <div class="cart-topo nao-imprimir">
+        <h2 class="titulo-tela">Cartilha Educacional</h2>
+        <div class="abas">
+          <button type="button" data-cartilha="ler" aria-pressed="true">📖 Cartilha</button>
+          <button type="button" data-cartilha="risco" aria-pressed="false">🩺 Medir meu risco</button>
         </div>
-        <div id="risco-resultado" tabindex="-1" style="outline:none" hidden></div>
       </div>
 
-      <div id="cartilha-ler">
-      <div class="risco-chamada">
-        <div><strong>Você bebeu água boa ou ruim?</strong><span>Responda 10 perguntas e veja o risco de ficar doente.</span></div>
-        <button type="button" data-cartilha="risco">Medir meu risco →</button>
+      <div id="cartilha-ler" class="cart-parte">
+        <div class="cart-chamada nao-imprimir">
+          <div><strong>Você bebeu água boa ou ruim?</strong><span id="cartilha-dinamica">Carregando estatísticas do sistema…</span></div>
+          <button type="button" data-cartilha="risco">Medir meu risco →</button>
+        </div>
+
+        <div class="painel cart-card" style="--c:#6f42c1">
+          <h3>🧪 pH</h3>
+          <div class="cart-ideal">6,5 a 8,5 <small>faixa adequada</small></div>
+          <p>Mostra se a água está ácida ou alcalina. Fora da faixa, pode indicar problema na rede, no solo ou descarte irregular.</p>
+        </div>
+        <div class="painel cart-card" style="--c:#8b5a2b">
+          <h3>💧 Turbidez</h3>
+          <div class="cart-ideal">até 5 NTU <small>Portaria GM/MS 888/2021</small></div>
+          <p>Mede as partículas na água. Acima do limite, filtre, trate e investigue a origem da sujeira.</p>
+        </div>
+        <div class="painel cart-card" style="--c:#e8590c">
+          <h3>🌡️ Temperatura</h3>
+          <div class="cart-ideal">20 a 30 °C <small>faixa do projeto</small></div>
+          <p>Água quente favorece microrganismos. Mantenha a caixa tampada e na sombra.</p>
+        </div>
+
+        <div class="painel cart-card">
+          <h3>Índice AquaMap (0 a 10)</h3>
+          <p>É a <strong>média de três notas</strong>. Cada uma começa em 10 e perde:</p>
+          <p><strong>pH:</strong> 2 pontos por unidade fora da faixa<br><strong>Turbidez:</strong> 0,2 ponto por NTU<br><strong>Temperatura:</strong> 0,5 ponto por °C fora da faixa</p>
+        </div>
+        <div class="painel cart-card">
+          <h3>Classificação</h3>
+          <div class="cart-nivel"><b style="background:var(--verde)">BOA</b><span>8 ou mais</span></div>
+          <div class="cart-nivel"><b style="background:var(--amarelo)">REGULAR</b><span>de 5 a 8, ou algo fora da faixa</span></div>
+          <div class="cart-nivel"><b style="background:var(--vermelho)">RUIM</b><span>menos de 5, ou alguma nota abaixo de 5</span></div>
+        </div>
+        <div class="painel cart-card">
+          <h3>O pior indicador manda</h3>
+          <p>Notas 9,03, 3,78 e 8,44 dão média <strong>7,08</strong>, mas a turbidez ficou abaixo de 5: a água é <strong style="color:var(--vermelho)">RUIM</strong>.</p>
+          <p><strong>Atenção:</strong> BOA não quer dizer potável. Só o laboratório confirma.</p>
+        </div>
       </div>
-      <article class="cartilha painel">
-        <p>O AquaMap ajuda escolas e comunidades a acompanhar indicadores básicos da água: <strong>pH</strong>, <strong>turbidez</strong> e <strong>temperatura</strong>. Os valores sozinhos não substituem análise de laboratório, mas orientam quando repetir a medição ou acionar a comunidade.</p>
 
-        <div class="destaque-dinamico" id="cartilha-dinamica">Carregando estatísticas do sistema…</div>
-
-        <h3>Indicadores e saúde</h3>
-        <ul>
-          <li><strong>pH</strong> entre 6,5 e 8,5 indica faixa adequada para uso doméstico. Valores fora disso podem indicar problemas com materiais da rede, solo ou descarte irregular.</li>
-          <li><strong>Turbidez</strong> mede partículas na água. Acima de 5 NTU (referência da Portaria GM/MS 888/2021 para água de abastecimento) sugere filtragem e investigação na bacia ou no ponto de coleta.</li>
-          <li><strong>Temperatura</strong> alta favorece microrganismos; sombra e caixas tampadas ajudam a manter a qualidade.</li>
-        </ul>
-
-        <h3>Portaria GM/MS nº 888/2021</h3>
-        <p>Define padrões de potabilidade no Brasil. O AquaMap usa o limite de <strong>turbidez ≤ 5 NTU</strong> como referência didática. pH e temperatura seguem faixas adotadas no próprio projeto (6,5–8,5 e até 30 °C).</p>
-
-        <h3>Índice AquaMap (0 a 10)</h3>
-        <p>Cada indicador começa com nota <strong>10</strong> e perde pontos conforme sai da faixa adequada:</p>
-        <ul>
-          <li><strong>pH:</strong> perde 2 pontos para cada unidade fora da faixa 6,5–8,5.</li>
-          <li><strong>Turbidez:</strong> perde 0,2 ponto para cada NTU medido.</li>
-          <li><strong>Temperatura:</strong> perde 0,5 ponto para cada °C fora da faixa 20–30 °C.</li>
-        </ul>
-        <p>O índice é a <strong>média das três notas</strong>. Classificação: <span style="color:var(--verde)">BOA</span> ≥ 8, <span style="color:var(--amarelo)">REGULAR</span> de 5 a 8, <span style="color:var(--vermelho)">RUIM</span> &lt; 5.</p>
-        <p><strong>O pior indicador limita a classificação:</strong> com algum indicador fora da faixa adequada, o resultado é no máximo REGULAR; com alguma nota abaixo de 5 (na turbidez, acima de 25 NTU), é RUIM, mesmo que a média seja alta.</p>
-        <p><em>Exemplo:</em> pH 8,99, turbidez 31,11 NTU e 33,12 °C dão notas 9,03, 3,78 e 8,44. A média é <strong>7,08</strong>, mas a nota da turbidez está abaixo de 5: a classificação é <strong>RUIM</strong>.</p>
-        <p><strong>Atenção:</strong> o número do índice é uma média e pode parecer alto mesmo com um indicador ruim. Olhe também a classificação e os alertas. Uma classificação BOA não atesta que a água é potável.</p>
-      </article>
+      <div id="cartilha-risco" class="cart-parte" hidden>
+        <div id="risco-teste" class="painel risco-passo nao-imprimir"></div>
+        <div id="risco-resultado" tabindex="-1" style="outline:none;min-height:0" hidden></div>
       </div>
     </section>
 
@@ -1164,7 +1163,7 @@
     const comDado = dados.comunidades.filter(c => c.classificacao);
     const boa = comDado.filter(c => c.classificacao === 'BOA').length;
     const pct = comDado.length ? Math.round((boa / comDado.length) * 100) : 0;
-    el.textContent = `Neste momento, ${pct}% dos pontos com coleta recente apresentam classificação BOA. Há ${dados.alertas.length} alerta(s) ativo(s) no painel e ${dados.coletas.length} coleta(s) no histórico.`;
+    el.textContent = `Responda 10 perguntas e descubra. No painel agora: ${pct}% dos pontos com classificação BOA, ${dados.alertas.length} alerta(s) e ${dados.coletas.length} coleta(s).`;
   }
 
   /* ---------- Cartilha: medir meu risco ----------
@@ -1243,82 +1242,89 @@
     $('cartilha-ler').hidden = parte !== 'ler';
     $('cartilha-risco').hidden = parte !== 'risco';
     document.querySelectorAll('.abas [data-cartilha]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cartilha === parte));
-    window.scrollTo(0, 0);
   }
   document.querySelectorAll('[data-cartilha]').forEach(b => b.addEventListener('click', () => abrirCartilha(b.dataset.cartilha)));
 
-  $('risco-perguntas').innerHTML = PERGUNTAS_RISCO.map((p, n) => `
-    <fieldset class="painel risco-pergunta" id="risco-${p.id}">
-      <legend><small>${String(n + 1).padStart(2, '0')} · ${p.tema}</small>${p.texto}</legend>
-      <div class="risco-opcoes">${p.opcoes.map((o, i) => `<label><input type="radio" name="${p.id}" value="${i}"><span>${o[0]}</span></label>`).join('')}</div>
-    </fieldset>`).join('');
-
-  function lerRespostasRisco() {
-    return Object.fromEntries([...new FormData($('risco-form'))].map(([k, v]) => [k, Number(v)]));
+  // Uma pergunta por tela: escolher a resposta ja avanca; a ultima abre o resultado.
+  let respostasRisco = {}, passoRisco = 0;
+  function desenharPergunta(focar) {
+    const p = PERGUNTAS_RISCO[passoRisco], total = PERGUNTAS_RISCO.length;
+    $('risco-teste').innerHTML = `
+      <div class="risco-trilha">${PERGUNTAS_RISCO.map((_, i) => `<i class="${i <= passoRisco ? 'feito' : ''}"></i>`).join('')}</div>
+      <div><small>Pergunta ${passoRisco + 1} de ${total} · ${p.tema}</small><h3 tabindex="-1">${p.texto}</h3></div>
+      <div class="risco-opcoes">${p.opcoes.map((o, i) => `<button type="button" data-opcao="${i}" aria-pressed="${respostasRisco[p.id] === i}"><b>${'ABCD'[i]}</b><span>${o[0]}</span></button>`).join('')}</div>
+      <div class="risco-pe"><button type="button" class="cart-btn" id="risco-voltar" ${passoRisco ? '' : 'style="visibility:hidden"'}>← Voltar</button>
+        <span>Teste educativo: não substitui médico nem laboratório. Suas respostas não são enviadas nem salvas.</span></div>`;
+    if (focar) $('risco-teste').querySelector('h3').focus({ preventScroll: true });
   }
-  function contarRespostasRisco() {
-    $('risco-contador').textContent = `${Object.keys(lerRespostasRisco()).length} de ${PERGUNTAS_RISCO.length} perguntas respondidas`;
-  }
-  contarRespostasRisco();
-  $('risco-form').addEventListener('change', e => {
-    e.target.closest('fieldset').classList.remove('falta');
-    $('risco-erro').textContent = '';
-    contarRespostasRisco();
+  $('risco-teste').addEventListener('click', e => {
+    const opcao = e.target.closest('[data-opcao]');
+    if (opcao) {
+      respostasRisco[PERGUNTAS_RISCO[passoRisco].id] = Number(opcao.dataset.opcao);
+      if (passoRisco === PERGUNTAS_RISCO.length - 1) { mostrarRisco(calcularRisco(respostasRisco)); return; }
+      passoRisco++;
+    } else if (e.target.closest('#risco-voltar')) passoRisco--;
+    else return;
+    desenharPergunta(true);
   });
-  $('risco-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const respostas = lerRespostasRisco();
-    const faltam = PERGUNTAS_RISCO.filter(p => respostas[p.id] === undefined);
-    if (faltam.length) {
-      faltam.forEach(p => $('risco-' + p.id).classList.add('falta'));
-      $('risco-erro').textContent = faltam.length === 1 ? 'Falta 1 pergunta para ver o resultado.' : `Faltam ${faltam.length} perguntas para ver o resultado.`;
-      $('risco-' + faltam[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    mostrarRisco(calcularRisco(respostas));
-  });
+  desenharPergunta(false);
 
   function mostrarRisco(r) {
     const n = NIVEIS_RISCO[r.nivel];
+    const titulo = `${n.nome}: ${n.titulo.charAt(0).toLowerCase() + n.titulo.slice(1)}`;
+    const dica = i => r.urgente && i.p.id === 'sintomas'
+      ? 'Vá agora a um serviço de urgência ou ligue 192. Não espere melhorar, não tome remédio por conta própria e não dê líquidos a quem estiver desmaiado ou confuso.' : i.p.dica;
+    const plano = n.plano.map(([dia, tarefa]) => [dia, !r.urgente ? tarefa
+      : dia === 'Hoje' ? 'Procure atendimento de urgência agora. Pare de beber essa água e avise quem também bebeu.'
+      : dia === 'Dias 2 e 3' ? 'Siga a orientação do atendimento. Se piorar, volte imediatamente.' : tarefa]);
+    const planoHtml = plano.map(([dia, tarefa]) => `<div class="risco-dia"><strong>${dia}</strong><span>${tarefa}</span></div>`).join('');
+    const tituloDicas = r.atencao.length ? 'Comece por aqui' : 'Nada urgente: mantenha os cuidados';
+    const bons = `<ul>${r.bons.map(i => `<li>${i.p.bom}</li>`).join('')}</ul>`;
+    const ajuda = '<div class="aviso-caixa"><strong>Onde pedir ajuda:</strong> SAMU 192 · Disque-Intoxicação 0800 722 6001 · Disque Saúde 136 · unidade de saúde mais próxima.</div>';
+    const tardios = '<p>Hepatite A e leptospirose podem levar semanas para dar sinais. Se adoecer depois, conte no atendimento que bebeu essa água.</p>';
     const caixa = $('risco-resultado');
+    // .risco-tela: resumo que cabe na janela. .risco-relatorio: versao completa, so para o PDF.
     caixa.innerHTML = `
-      <div class="abas nao-imprimir">
-        <button type="button" id="risco-pdf" aria-pressed="true">🖨️ Exportar em PDF</button>
-        <button type="button" id="risco-refazer">↺ Refazer o teste</button>
-      </div>
-      <article class="painel risco-relatorio" style="--c:${COR_TEXTO[n.cor]};--b:${CORES[n.cor]}">
-        <header><div><strong>AquaMap</strong><br><span class="dica">Relatório educativo de risco · ${new Date().toLocaleDateString('pt-BR')}</span></div></header>
-        ${r.urgente ? '<div class="aviso-caixa erro" style="margin:16px 0 0;font-size:1rem"><strong>🚨 Procure atendimento de urgência agora.</strong> Você marcou um sinal de gravidade. Ligue 192 (SAMU) ou vá à UPA ou ao hospital mais próximo, seja qual for a causa.</div>' : ''}
-        <div class="risco-placar">
-          <div><div class="risco-num">${r.indice}<small>/100</small></div><span class="dica">índice de risco</span></div>
-          <div>
-            <h2>${n.nome}: ${n.titulo.charAt(0).toLowerCase() + n.titulo.slice(1)}</h2>
-            <p>${n.texto}</p>
-            <div class="risco-barra"><i style="width:${r.indice}%"></i></div>
-            ${r.limitado ? '<p class="dica" style="margin:8px 0 0">Uma resposta de alerta elevou o resultado: ela pesa mais do que a soma das outras.</p>' : ''}
-          </div>
+      <div class="risco-tela nao-imprimir" style="--c:${COR_TEXTO[n.cor]};--b:${CORES[n.cor]}">
+        <div class="painel risco-veredito">
+          <div><div class="risco-num">${r.indice}<small>/100 de risco</small></div></div>
+          <div class="risco-barra"><i style="width:${r.indice}%"></i></div>
+          <h2>${titulo}</h2>
+          ${r.urgente ? '<div class="aviso-caixa erro"><strong>🚨 Procure atendimento de urgência agora.</strong> Ligue 192 (SAMU) ou vá à UPA ou ao hospital mais próximo.</div>' : `<p>${n.texto}</p>`}
+          ${r.limitado ? '<p class="dica">Uma resposta de alerta elevou o resultado.</p>' : ''}
+          <p class="dica">Resultado educativo, sem validação clínica. Não é diagnóstico nem laudo da água.</p>
+          <div class="abas"><button type="button" id="risco-pdf" aria-pressed="true">🖨️ PDF completo</button><button type="button" id="risco-refazer">↺ Refazer</button></div>
         </div>
-        <h3>${r.atencao.length ? 'Comece por aqui' : 'Nada urgente: mantenha os cuidados'}</h3>
-        ${r.atencao.map(i => `<div class="risco-item"><strong>${i.p.texto}</strong><br><span class="dica">Sua resposta: ${i.resposta}</span><p>${r.urgente && i.p.id === 'sintomas' ? 'Vá agora a um serviço de urgência ou ligue 192. Não espere melhorar, não tome remédio por conta própria e não dê líquidos a quem estiver desmaiado ou confuso.' : i.p.dica}</p></div>`).join('')}
-        ${r.bons.length ? `<h3>Pontos a favor</h3><ul>${r.bons.map(i => `<li>${i.p.bom}</li>`).join('')}</ul>` : ''}
-        <h3>Próximos 7 dias</h3>
-        ${n.plano.map(([dia, tarefa]) => `<div class="risco-dia"><strong>${dia}</strong><span>${r.urgente && dia === 'Hoje' ? 'Procure atendimento de urgência agora. Pare de beber essa água e avise quem também bebeu.' : r.urgente && dia === 'Dias 2 e 3' ? 'Siga a orientação do atendimento. Se piorar, volte imediatamente.' : tarefa}</span></div>`).join('')}
-        <p>Algumas doenças, como hepatite A e leptospirose, podem levar semanas para dar sinais. Se adoecer depois, conte no atendimento que bebeu essa água.</p>
-        <div class="aviso-caixa"><strong>Onde pedir ajuda:</strong> SAMU 192 (emergência) · Disque-Intoxicação 0800 722 6001 (produto químico) · Disque Saúde 136 · unidade de saúde mais próxima.</div>
+        <div class="painel">
+          <h3>${tituloDicas}</h3>
+          ${r.atencao.length ? r.atencao.slice(0, 4).map(i => `<div class="risco-item"><strong>${i.p.tema}</strong><p>${dica(i)}</p></div>`).join('') : bons}
+        </div>
+        <div class="painel"><h3>Próximos 7 dias</h3>${planoHtml}${tardios}${ajuda}</div>
+      </div>
+      <article class="risco-relatorio" style="--c:${COR_TEXTO[n.cor]};--b:${CORES[n.cor]}">
+        <header><strong>AquaMap</strong><br><span class="dica">Relatório educativo de risco · ${new Date().toLocaleDateString('pt-BR')}</span></header>
+        ${r.urgente ? '<div class="aviso-caixa erro" style="margin:16px 0 0"><strong>🚨 Procure atendimento de urgência agora.</strong> Você marcou um sinal de gravidade. Ligue 192 (SAMU) ou vá à UPA ou ao hospital mais próximo, seja qual for a causa.</div>' : ''}
+        <div class="risco-placar">
+          <div class="risco-num">${r.indice}<small>/100</small></div>
+          <div><h2>${titulo}</h2><p>${n.texto}</p><div class="risco-barra"><i style="width:${r.indice}%"></i></div>
+            ${r.limitado ? '<p class="dica">Uma resposta de alerta elevou o resultado: ela pesa mais do que a soma das outras.</p>' : ''}</div>
+        </div>
+        <h3>${tituloDicas}</h3>
+        ${r.atencao.map(i => `<div class="risco-item"><strong>${i.p.texto}</strong><br><span class="dica">Sua resposta: ${i.resposta}</span><p>${dica(i)}</p></div>`).join('')}
+        ${r.bons.length ? `<h3>Pontos a favor</h3>${bons}` : ''}
+        <h3>Próximos 7 dias</h3>${planoHtml}<br>${tardios}<br>${ajuda}
         <p class="dica">Este relatório é educativo e foi gerado a partir das suas respostas. A pontuação foi definida pelo projeto e não foi validada clinicamente. Não é diagnóstico médico nem laudo da água: só um profissional de saúde avalia sintomas e só o laboratório confirma contaminação.</p>
       </article>`;
     $('risco-pdf').addEventListener('click', () => window.print());
     $('risco-refazer').addEventListener('click', () => {
-      $('risco-form').reset();
-      contarRespostasRisco();
+      respostasRisco = {}; passoRisco = 0;
       caixa.hidden = true;
       $('risco-teste').hidden = false;
-      window.scrollTo(0, 0);
+      desenharPergunta(true);
     });
     $('risco-teste').hidden = true;
     caixa.hidden = false;
     caixa.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
   }
 
   /* ---------- Sensor (substitui o SensorApp do terminal) ---------- */
