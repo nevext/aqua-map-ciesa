@@ -123,7 +123,7 @@ Não. São só três parâmetros, e o sensor é simulado. Além disso, a média 
 | 6 | **Simular próximo mês** (2 ou 3 vezes) | "Cada clique cria a coleta do mês seguinte, para montar o histórico." |
 | 7 | **Visão Geral**: alertas | "**Δ** = **x**atual − **x**anterior. Se |Δᵢ| passa do limite, é variação brusca (vetor diferença)." |
 | 8 | **Monitoramento**: pontos cadastrados, gráfico do índice, gráficos com a faixa verde, ranking | "Evolução no tempo, ranking dos fatores e a tabela dos pontos cadastrados." |
-| 9 | **Cartilha** | "Linguagem simples para a comunidade; explica como o índice é calculado." |
+| 9 | **Cartilha** | "Livrinho em linguagem simples: doenças, tratamento da água, poluição, gráfico do bairro e o teste de risco." |
 
 **Dicas:**
 - Os valores são **simulados com variação aleatória**, então cada demonstração dá números diferentes. A maioria das coletas sai BOA; a chuva forte (turbidez alta) aparece em cerca de 1 a cada 10, então pode ser preciso simular vários meses para mostrar um alerta. Tenha o exemplo do slide 5B pronto com números reais (24/10/2026, índice 7,08).
@@ -140,6 +140,6 @@ Não. São só três parâmetros, e o sensor é simulado. Além disso, a média 
 | Ranking de fatores de contaminação | Monitoramento: ranking |
 | Alertas ambientais | Visão Geral: alertas |
 | Recomendações preventivas | Visão Geral: "O que fazer" em cada alerta |
-| Cartilha digital | Cartilha Educacional (conceitos, saúde, como o índice é calculado e a porcentagem de pontos BOA). A porcentagem de pontos adequados e críticos também aparece nos cartões da Visão Geral |
+| Cartilha digital | Cartilha Educacional (livrinho ilustrado com 10 capítulos e o teste Medir meu risco). A porcentagem de pontos adequados e críticos aparece nos cartões da Visão Geral |
 
-O edital diz que a cartilha "poderá conter" também **gráficos**, **impactos ambientais da contaminação** e **evolução da qualidade da água**. A cartilha do painel ainda não tem esses três itens: se houver tempo, vale acrescentá-los (ou incluí-los na cartilha impressa).
+O edital diz que a cartilha "poderá conter" também **gráficos**, **impactos ambientais da contaminação** e **evolução da qualidade da água**. A cartilha do painel tem os três: impactos no capítulo 7, e gráfico com a evolução no capítulo 8. O botão "Cartilha em PDF" gera a versão impressa.

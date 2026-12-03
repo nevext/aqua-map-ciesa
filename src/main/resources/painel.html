@@ -257,15 +257,36 @@
   .abas button[aria-pressed="true"], .cart-btn.cheio { background: var(--lateral-ativo); color: #fff; }
   .cart-parte { flex: 1; min-height: 0; display: grid; gap: 1em; }
 
-  #cartilha-ler { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1.1fr 1fr; }
-  .cart-chamada { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1.5em; padding: 1em 1.4em; border-radius: 14px; background: var(--lateral); color: #fff; }
-  .cart-chamada strong { display: block; font-size: 1.35em; }
-  .cart-chamada button { flex-shrink: 0; padding: .7em 1.3em; border: none; border-radius: 10px; background: #fff; color: var(--lateral); font-weight: 700 !important; }
-  .cart-card { display: flex; flex-direction: column; justify-content: space-evenly; gap: .4em; border-top: 4px solid var(--c, var(--lateral-ativo)) !important; }
-  .cart-ideal { font-size: 1.9em; font-weight: 800; line-height: 1.1; color: var(--c); }
-  .cart-ideal small { font-size: .5em; font-weight: 600; color: var(--texto-suave); }
-  .cart-nivel { display: grid; grid-template-columns: 6.5em 1fr; gap: .7em; align-items: center; }
-  .cart-nivel b { padding: .15em 0; border-radius: 99px; color: #fff; text-align: center; font-size: .9em; }
+  #cartilha-ler { grid-template-rows: minmax(0, 1fr) auto; }
+  #livro { min-height: 0; display: grid; }
+  .livro-pag { display: none; min-height: 0; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); overflow: hidden; border-radius: 18px; background: #fff; border: 1px solid var(--borda); box-shadow: var(--sombra); }
+  .livro-pag.atual { display: grid; }
+  .livro-arte { min-height: 0; display: flex; flex-direction: column; gap: .5em; padding: 1.5em 1.6em 1em; background: var(--p); color: #fff; }
+  .livro-arte small { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+  .livro-arte h3 { margin: 0; color: #fff !important; font-size: 2em !important; line-height: 1.15; outline: none; }
+  .livro-arte svg { flex: 1; min-height: 0; width: 100%; }
+  .livro-texto { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: .8em; padding: 1.4em 1.6em; }
+  .livro-lead { font-size: 1.22em; line-height: 1.4; }
+  .livro-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .7em; }
+  .livro-card { display: flex; flex-direction: column; justify-content: center; gap: .2em; min-width: 0; padding: .5em .9em; border-radius: 12px; background: #f1f7f9; font-size: calc(1.36em - .09em * var(--n, 2)); line-height: 1.35; }
+  .livro-card .ico { font-size: 2.1em; line-height: 1.2; }
+  .livro-card .num { width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; background: var(--p); color: #fff; font-weight: 800; }
+  .livro-card strong { font-size: 1.1em; color: var(--lateral); }
+  .livro-card ol { margin: .3em 0 0; padding-left: 1.3em; }
+  .livro-card li { margin-bottom: .35em; }
+  .livro-dica { padding: .7em 1em; border-radius: 12px; background: var(--amarelo-bg); color: #5c4400; border-left: 5px solid var(--amarelo); }
+  .livro-dica.perigo { background: var(--vermelho-bg); color: #8c2a26; border-left-color: var(--vermelho); }
+  .livro-sumario { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .6em; }
+  .livro-sumario button { display: flex; align-items: center; gap: .7em; padding: .4em .9em; border: 1px solid var(--borda); border-radius: 12px; background: #f1f7f9; color: var(--texto); text-align: left; font-weight: 600 !important; }
+  .livro-sumario button:hover { border-color: var(--lateral-ativo); background: #e3f1f4; }
+  .livro-sumario b { color: var(--lateral-ativo); font-size: 1.4em; min-width: 1.1em; text-align: center; }
+  #livro-grafico { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5em; }
+  #livro-grafico svg { flex: 1; min-height: 0; width: 100%; }
+  .livro-cta { padding: .9em 1.3em; border: none; border-radius: 12px; background: var(--lateral-ativo); color: #fff; font-weight: 700 !important; font-size: 1.15em !important; }
+  .livro-nav { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+  .livro-nav .pontos { display: flex; gap: .35em; }
+  .livro-nav .pontos button { width: 2em; height: 2em; padding: 0; border: 1px solid var(--borda); border-radius: 50%; background: #fff; color: var(--lateral); font-size: .9em !important; }
+  .livro-nav .pontos button[aria-current] { background: var(--lateral-ativo); color: #fff; }
 
   .risco-passo { display: flex; flex-direction: column; gap: 1.2em; padding: 1.6em 2em !important; }
   .risco-trilha { display: grid; grid-template-columns: repeat(10, 1fr); gap: .4em; }
@@ -296,12 +317,16 @@
   /* celular: nao ha espaco para colunas, entao empilha */
   @media screen and (max-width: 960px) {
     #tela-cartilha.ativa { height: auto; margin: 0; font-size: 15px; }
-    #cartilha-ler, .risco-tela, .risco-opcoes { grid-template-columns: 1fr; grid-template-rows: none; }
-    .cart-chamada { flex-wrap: wrap; }
+    .livro-pag.atual { grid-template-columns: 1fr; }
+    .livro-arte svg { flex: none; height: 200px; }
+    .livro-cards, .livro-sumario { grid-template-columns: 1fr; }
+    .livro-nav .pontos { display: none; }
+    .risco-tela, .risco-opcoes { grid-template-columns: 1fr; grid-template-rows: none; }
     .risco-passo { padding: 1.2em !important; }
     .risco-passo h3 { font-size: 1.4em !important; }
     .risco-opcoes button { font-size: 1em !important; }
   }
+  @page livro { size: A4 landscape; margin: 10mm; }
   @media print {
     .lateral, #toasts, .nao-imprimir { display: none !important; }
     body { background: #fff; }
@@ -311,6 +336,9 @@
     .painel { border: none; box-shadow: none; }
     .aviso-caixa { break-inside: avoid; }
     .risco-relatorio { display: block; }
+    #livro { display: block; }
+    .livro-pag { display: grid !important; page: livro; height: 188mm; break-after: page; break-inside: avoid; box-shadow: none; font-size: 15px; }
+    .livro-pag:last-child { break-after: auto; }
     .risco-relatorio h3 { margin: 20px 0 8px; }
     .risco-relatorio header { padding-bottom: 10px; border-bottom: 1px solid var(--borda); }
     .risco-placar { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; margin: 18px 0; }
@@ -539,46 +567,16 @@
         <div class="abas">
           <button type="button" data-cartilha="ler" aria-pressed="true">📖 Cartilha</button>
           <button type="button" data-cartilha="risco" aria-pressed="false">🩺 Medir meu risco</button>
+          <button type="button" id="livro-pdf">🖨️ Cartilha em PDF</button>
         </div>
       </div>
 
       <div id="cartilha-ler" class="cart-parte">
-        <div class="cart-chamada nao-imprimir">
-          <div><strong>Você bebeu água boa ou ruim?</strong><span id="cartilha-dinamica">Carregando estatísticas do sistema…</span></div>
-          <button type="button" data-cartilha="risco">Medir meu risco →</button>
-        </div>
-
-        <div class="painel cart-card" style="--c:#6f42c1">
-          <h3>🧪 pH</h3>
-          <div class="cart-ideal">6,5 a 8,5 <small>faixa adequada</small></div>
-          <p>Mostra se a água está ácida ou alcalina. Fora da faixa, pode indicar problema na rede, no solo ou descarte irregular.</p>
-        </div>
-        <div class="painel cart-card" style="--c:#8b5a2b">
-          <h3>💧 Turbidez</h3>
-          <div class="cart-ideal">até 5 NTU <small>Portaria GM/MS 888/2021</small></div>
-          <p>Mede as partículas na água. Acima do limite, filtre, trate e investigue a origem da sujeira.</p>
-        </div>
-        <div class="painel cart-card" style="--c:#e8590c">
-          <h3>🌡️ Temperatura</h3>
-          <div class="cart-ideal">20 a 30 °C <small>faixa do projeto</small></div>
-          <p>Água quente favorece microrganismos. Mantenha a caixa tampada e na sombra.</p>
-        </div>
-
-        <div class="painel cart-card">
-          <h3>Índice AquaMap (0 a 10)</h3>
-          <p>É a <strong>média de três notas</strong>. Cada uma começa em 10 e perde:</p>
-          <p><strong>pH:</strong> 2 pontos por unidade fora da faixa<br><strong>Turbidez:</strong> 0,2 ponto por NTU<br><strong>Temperatura:</strong> 0,5 ponto por °C fora da faixa</p>
-        </div>
-        <div class="painel cart-card">
-          <h3>Classificação</h3>
-          <div class="cart-nivel"><b style="background:var(--verde)">BOA</b><span>8 ou mais</span></div>
-          <div class="cart-nivel"><b style="background:var(--amarelo)">REGULAR</b><span>de 5 a 8, ou algo fora da faixa</span></div>
-          <div class="cart-nivel"><b style="background:var(--vermelho)">RUIM</b><span>menos de 5, ou alguma nota abaixo de 5</span></div>
-        </div>
-        <div class="painel cart-card">
-          <h3>O pior indicador manda</h3>
-          <p>Notas 9,03, 3,78 e 8,44 dão média <strong>7,08</strong>, mas a turbidez ficou abaixo de 5: a água é <strong style="color:var(--vermelho)">RUIM</strong>.</p>
-          <p><strong>Atenção:</strong> BOA não quer dizer potável. Só o laboratório confirma.</p>
+        <div id="livro"></div>
+        <div class="livro-nav nao-imprimir">
+          <button type="button" class="cart-btn" id="livro-volta">← Voltar</button>
+          <div class="pontos" id="livro-pontos"></div>
+          <button type="button" class="cart-btn cheio" id="livro-vai">Avançar →</button>
         </div>
       </div>
 
@@ -1153,17 +1151,140 @@
     atualizarFiltro(); desenharMonitor();
   });
 
-  /* ---------- Cartilha ---------- */
+  /* ---------- Cartilha: livrinho ilustrado (uma pagina por vez; o PDF sai com todas) ---------- */
+  // Mascote: humor 1 = feliz, -1 = triste
+  function gota(x, y, s, humor = 1, cor = '#5ec8f2') {
+    return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-62C22-30 44-8 44 20A44 44 0 0 1-44 20C-44-8-22-30 0-62Z" fill="${cor}" stroke="#fff" stroke-width="4"/>
+      <path d="M-32 24a32 32 0 0 0 14 24" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+      <circle cx="-14" cy="10" r="5.5" fill="#0b3d47"/><circle cx="14" cy="10" r="5.5" fill="#0b3d47"/>
+      <path d="${humor > 0 ? 'M-13 25Q0 40 13 25' : 'M-13 35Q0 21 13 35'}" stroke="#0b3d47" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  }
+  const ondas = (y, cor) => `<path d="M0 ${y}q25-16 50 0t50 0t50 0t50 0t50 0t50 0V300H0Z" fill="${cor}"/>`;
+  const microbio = (x, y, r, cor) => `<g transform="translate(${x} ${y})" stroke="${cor}" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135].map(a => `<path d="M${-r - 8} 0H${r + 8}" transform="rotate(${a})"/>`).join('')}<circle r="${r}" fill="${cor}"/><g fill="#0b3d47" stroke="none"><circle cx="-5" cy="-3" r="2.5"/><circle cx="5" cy="-3" r="2.5"/></g></g>`;
+  const copo = (x, agua, extra = '') => `<g transform="translate(${x} 90)"><path d="M6 40H94L85 150H15Z" fill="${agua}"/>${extra}<path d="M0 0H100L86 154H14Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>`;
+  const ARTES = {
+    capa: ondas(215, '#1b93a6') + ondas(245, '#0e6f80') + gota(150, 135, 1.55)
+      + '<circle cx="45" cy="60" r="9" fill="#bfe9f0"/><circle cx="255" cy="45" r="13" fill="#bfe9f0"/><circle cx="268" cy="120" r="6" fill="#bfe9f0"/>',
+    vida: '<path d="M30 45H145a35 35 0 0 1 35 35V100H145V88H30Z" fill="#cfdde3"/><rect x="72" y="18" width="46" height="14" rx="7" fill="#f2b632"/><rect x="89" y="28" width="12" height="18" fill="#cfdde3"/><path d="M152 100h20v90h-20Z" fill="#9fe0f7"/>'
+      + '<path d="M120 190H205L198 270H127Z" fill="#9fe0f7"/><path d="M112 145H212L198 274H126Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>' + gota(252, 225, .7),
+    perceber: copo(30, '#9fe0f7') + copo(170, '#a9793f', '<g fill="#5b3a14"><circle cx="35" cy="70" r="5"/><circle cx="60" cy="95" r="6"/><circle cx="42" cy="125" r="5"/><circle cx="70" cy="62" r="4"/></g>')
+      + '<circle cx="80" cy="45" r="24" fill="#2e9d4f"/><path d="M69 46l8 9 15-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="220" cy="45" r="24" fill="#d9534f"/><path d="M211 36l18 18m0-18l-18 18" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+    doenca: gota(150, 160, 1.5, -1, '#a8c66c') + microbio(45, 75, 17, '#ffd166') + microbio(252, 85, 20, '#ffd166') + microbio(45, 235, 14, '#ffd166') + microbio(255, 235, 16, '#ffd166'),
+    tratar: '<g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"><path d="M110 85q-14-18 0-34t0-32"/><path d="M150 85q-14-18 0-34t0-32"/><path d="M190 85q-14-18 0-34t0-32"/></g><rect x="62" y="100" width="176" height="16" rx="8" fill="#eef4f6"/><path d="M72 116H228V195a20 20 0 0 1-20 20H92a20 20 0 0 1-20-20Z" fill="#cfdde3"/><path d="M72 140H40m188 0h32" stroke="#eef4f6" stroke-width="12" stroke-linecap="round"/>'
+      + [105, 150, 195].map(x => `<path d="M${x} 222c16 20 18 30 18 38a18 18 0 0 1-36 0c0-8 2-18 18-38Z" fill="#ffd166"/><path d="M${x} 244c7 9 8 13 8 17a8 8 0 0 1-16 0c0-4 1-8 8-17Z" fill="#fff"/>`).join(''),
+    caixa: '<path d="M60 130H240L222 270H78Z" fill="#4b9fee" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="50" y="112" width="200" height="20" rx="6" fill="#bcdcf8"/><path d="M85 112Q150 72 215 112Z" fill="#bcdcf8"/><path d="M66 165H234" stroke="#bcdcf8" stroke-width="5"/>' + gota(150, 215, .7)
+      + '<g transform="translate(25 45) rotate(-18)"><rect x="0" y="8" width="66" height="12" rx="6" fill="#f2b632"/><rect x="60" y="0" width="38" height="16" rx="3" fill="#c9852b"/><path d="M65 16v14m9-14v14m9-14v14m9-14v14" stroke="#fff" stroke-width="5"/></g><g fill="#fff" opacity=".85"><circle cx="215" cy="48" r="13"/><circle cx="240" cy="30" r="8"/><circle cx="190" cy="28" r="6"/></g>',
+    socorro: '<path d="M110 75V54a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14V75" fill="none" stroke="#fff" stroke-width="12"/><rect x="50" y="75" width="200" height="150" rx="20" fill="#fff"/><path d="M132 100h36v32h32v36h-32v32h-36v-32h-32v-36h32Z" fill="#d9534f"/>' + gota(245, 240, .7),
+    rio: '<circle cx="250" cy="45" r="24" fill="#ffd166"/><path d="M15 150V80h30v35l30-25v25l30-25v60Z" fill="#b5c3ca"/><rect x="21" y="48" width="18" height="40" fill="#b5c3ca"/><circle cx="45" cy="34" r="12" fill="#8a9aa3"/><circle cx="66" cy="22" r="15" fill="#8a9aa3"/><path d="M0 150H130V200H0ZM170 150H300V200H170Z" fill="#8fbf62"/><rect x="221" y="110" width="10" height="42" fill="#7a4f24"/><circle cx="226" cy="95" r="27" fill="#55b060"/>'
+      + ondas(185, '#6fa5a8') + '<path d="M85 158h42v16H85Z" fill="#5c6f7a"/><path d="M127 158q20 4 18 55h-18Z" fill="#7a5a2b"/><g fill="#ffb02e"><ellipse cx="205" cy="240" rx="30" ry="16"/><path d="M230 240l26-16v32Z"/></g><path d="M184 232l8 8m0-8l-8 8" stroke="#0b3d47" stroke-width="3"/><g transform="translate(55 245) rotate(60)" fill="#dff3f8"><rect x="-9" y="-18" width="18" height="38" rx="5"/><rect x="-4" y="-28" width="8" height="11"/></g>',
+    bairro: '<path d="M0 235H300V300H0Z" fill="#8fbf62"/><path d="M30 150h80v85H30Z" fill="#fff"/><path d="M20 154L70 105l50 49Z" fill="#e8590c"/><rect x="58" y="190" width="24" height="45" fill="#7a4f24"/><path d="M185 160h80v75h-80Z" fill="#ffe3a8"/><path d="M175 164L225 115l50 49Z" fill="#d9534f"/><rect x="213" y="195" width="24" height="40" fill="#7a4f24"/>' + gota(148, 70, .75),
+    numeros: '<g fill="none" stroke-width="32"><path d="M50 170A100 100 0 0 1 150 70" stroke="#d9534f"/><path d="M150 70A100 100 0 0 1 231 111" stroke="#ffd166"/><path d="M231 111A100 100 0 0 1 250 170" stroke="#55c878"/></g><path d="M145 162L216 122L155 178Z" fill="#fff"/><circle cx="150" cy="170" r="14" fill="#fff"/>' + gota(150, 244, .68),
+    teste: '<rect x="60" y="50" width="160" height="210" rx="16" fill="#fff"/><rect x="105" y="34" width="70" height="32" rx="10" fill="#f2b632"/>'
+      + [100, 145, 190].map((y, i) => `<circle cx="92" cy="${y}" r="13" fill="${['#2e9d4f', '#e0a800', '#d9534f'][i]}"/><rect x="118" y="${y - 6}" width="78" height="12" rx="6" fill="#cfdde3"/>`).join('') + gota(238, 225, .8)
+  };
+  const cartoes = (n, itens) => `<div class="livro-cards" style="--n:${n}">${itens.map(([ico, t, x]) => `<div class="livro-card"><span class="${/^\d$/.test(ico) ? 'num' : 'ico'}">${ico}</span><strong>${t}</strong><span>${x}</span></div>`).join('')}</div>`;
+  const PAGINAS = [
+    { t: 'Água boa, saúde boa', arte: 'capa', cor: '#147a8a', rotulo: 'Cartilha educacional AquaMap',
+      lead: 'Um guia para a escola, a família e a comunidade cuidarem da água que bebem.' },
+    { t: 'Por que a água importa', arte: 'vida', cor: '#1976a8',
+      lead: 'A água entra em quase tudo. Quando está contaminada, a família inteira pode adoecer.',
+      corpo: cartoes(2, [['💪', 'No corpo', 'Mais da metade do corpo de um adulto é água.'], ['🍲', 'Na cozinha', 'Água ruim contamina a comida, o suco e até o gelo.'],
+        ['👶', 'Nos mais frágeis', 'Crianças e pessoas idosas desidratam mais rápido.'], ['🐟', 'Na natureza', 'Peixes, plantas e animais dependem de rios limpos.']]) },
+    { t: 'Água boa ou ruim: como perceber', arte: 'perceber', cor: '#0e6f80',
+      lead: 'Desconfie da água quando notar um destes sinais:',
+      corpo: cartoes(2, [['👀', 'Cor', 'Turva, barrenta ou com algo boiando.'], ['👃', 'Cheiro', 'Esgoto, ovo podre, combustível ou produto químico.'],
+        ['👅', 'Gosto', 'Sentiu gosto de terra, ferrugem ou mofo? Pare de beber. Nunca prove só para testar.'], ['📍', 'Lugar', 'Perto de esgoto, fossa, lixo ou área alagada.']])
+        + '<div class="livro-dica"><strong>Cuidado:</strong> água transparente também pode estar contaminada. Os micróbios não aparecem a olho nu.</div>' },
+    { t: 'Doenças que a água pode trazer', arte: 'doenca', cor: '#7a4fa3',
+      lead: 'Estas doenças podem se espalhar por água contaminada:',
+      corpo: cartoes(3, [['🚽', 'Diarreia aguda', '3 ou mais episódios em 24 horas.'], ['💛', 'Hepatite A', 'Pele e olhos amarelados, urina escura.'], ['🐀', 'Leptospirose', 'Febre e dor no corpo após contato com enchente ou lama.'],
+        ['💧', 'Cólera', 'Diarreia intensa e vômitos.'], ['🌡️', 'Febre tifoide', 'Febre alta, dor de cabeça e mal-estar.'], ['🪱', 'Giardíase e vermes', 'Parasitas que vivem no intestino.']])
+        + '<div class="livro-dica"><strong>Previna-se:</strong> beba água tratada e lave as mãos com água e sabão antes de comer e depois de usar o banheiro.</div>' },
+    { t: 'Como tratar a água em casa', arte: 'tratar', cor: '#c2500a',
+      lead: 'Primeiro filtre ou coe com filtro, coador de papel ou pano limpo. Depois escolha:',
+      corpo: `<div class="livro-cards" style="--n:2">
+        <div class="livro-card"><span class="ico">💧</span><strong>Hipoclorito de sódio a 2,5%</strong><ol><li>Pingue <b>2 gotas</b> para cada litro.</li><li>Misture bem.</li><li>Espere <b>30 minutos</b> para beber.</li></ol></div>
+        <div class="livro-card"><span class="ico">🔥</span><strong>Sem hipoclorito? Ferva</strong><ol><li>Ferva por <b>5 minutos</b> depois que começar a borbulhar.</li><li>Deixe esfriar.</li><li>Agite antes de beber.</li></ol></div></div>
+        <div class="livro-dica"><strong>Água sanitária</strong> só serve com cloro ativo de 2,0% a 2,5%, sem perfume nem outro aditivo. Guarde a água tampada e beba em até 24 horas.</div>
+        <div class="livro-dica perigo">Ferver ou usar cloro <strong>não remove</strong> combustível, veneno ou metais. Nesse caso, não beba.</div>` },
+    { t: 'Como limpar a caixa d\'água', arte: 'caixa', cor: '#1f5fa0',
+      lead: 'A cada 6 meses. É tarefa de adulto, em lugar seguro:',
+      corpo: cartoes(3, [['1', 'Feche', 'Feche a entrada, deixe um palmo de água e tampe a saída.'], ['2', 'Esfregue', 'Use esponja ou escova que não seja de aço. Sem sabão.'], ['3', 'Esvazie', 'Retire toda a água suja com balde, pá de plástico e pano.'],
+        ['4', 'Desinfete', 'Encha até a metade, ponha água sanitária e esfregue de novo.'], ['5', 'Escoe', 'Solte essa água pelas torneiras. Não beba: use no piso.'], ['6', 'Tampe e encha', 'Lave a tampa, feche bem e abra a entrada.']])
+        + '<div class="livro-dica"><strong>Água sanitária:</strong> 10 colheres de sopa para caixa de 500 litros e 20 para 1.000 litros. Nunca misture com outro produto.</div>' },
+    { t: 'Bebi água ruim, e agora?', arte: 'socorro', cor: '#b3322e',
+      lead: 'Mantenha a calma e siga estes passos:',
+      corpo: cartoes(2, [['1', 'Pare de beber', 'Troque por água segura e avise quem também bebeu.'], ['2', 'Observe', 'Fique de olho em diarreia, vômito, febre e dor de barriga.'],
+        ['3', 'Hidrate-se', 'Com diarreia, tome soro de reidratação oral aos poucos. Peça na unidade de saúde.'], ['4', 'Procure ajuda', 'Teve sintomas? Vá à unidade de saúde. Não se medique por conta própria.']])
+        + '<div class="livro-dica perigo"><strong>Urgência, ligue 192:</strong> sangue nas fezes, vômito que não para, desmaio, confusão, boca seca com muita sede ou não conseguir beber.<br><strong>Produto químico:</strong> Disque-Intoxicação 0800 722 6001.</div>' },
+    { t: 'O que a poluição faz com o rio', arte: 'rio', cor: '#2f6f4f',
+      lead: 'O que cai no rio ou no igarapé volta para a nossa casa.',
+      corpo: cartoes(2, [['🚽', 'Esgoto', 'Leva micróbios e tira o oxigênio de que os peixes precisam.'], ['🗑️', 'Lixo', 'Entope igarapés, piora alagamentos e machuca animais.'],
+        ['🌳', 'Desmatamento', 'Sem mata na margem, a terra desce e a água fica turva.'], ['⚗️', 'Garimpo e veneno', 'O mercúrio se acumula nos peixes e chega a quem come.']])
+        + '<div class="livro-dica"><strong>Faça sua parte:</strong> lixo no lixo, óleo de cozinha na garrafa para reciclar, mata da margem em pé e denúncia de esgoto irregular à prefeitura.</div>' },
+    { t: 'A água do nosso bairro', arte: 'bairro', cor: '#147a8a',
+      lead: 'Veja como a nota da água mudou nas últimas coletas.', corpo: '<div id="livro-grafico"></div>' },
+    { t: 'Entenda os números', arte: 'numeros', cor: '#0b3d47',
+      lead: 'O AquaMap mede três coisas e dá uma nota de 0 a 10 para a água.',
+      corpo: cartoes(3, [['🧪', 'pH: 6,5 a 8,5', 'Diz se a água está ácida ou alcalina.'], ['🌫️', 'Turbidez: até 5 NTU', 'Mede a sujeira suspensa na água.'], ['🌡️', '20 a 30 °C', 'Água quente favorece micróbios.'],
+        ['🟢', 'BOA', 'Nota 8 ou mais e tudo dentro da faixa.'], ['🟡', 'REGULAR', 'Nota de 5 a 8, ou algo fora da faixa.'], ['🔴', 'RUIM', 'Média ou alguma das três notas abaixo de 5.']])
+        + '<div class="livro-dica"><strong>Como calcula:</strong> cada medida começa com 10 e perde 2 pontos por unidade de pH fora da faixa, 0,2 por NTU ou 0,5 por °C fora da faixa. O índice é a média. <strong>BOA não quer dizer potável:</strong> só o laboratório confirma.</div>' },
+    { t: 'E a água que você bebeu?', arte: 'teste', cor: '#147a8a',
+      lead: 'Agora que você já sabe cuidar da água, responda 10 perguntas e veja se a que você bebeu pode estar contaminada.',
+      corpo: `<button type="button" class="livro-cta nao-imprimir" data-cartilha="risco">🩺 Medir meu risco →</button>
+        <div class="livro-cards" style="--n:1"><div class="livro-card"><strong>Guarde estes telefones</strong><span>🚑 SAMU: <b>192</b><br>☎️ Disque-Intoxicação: <b>0800 722 6001</b><br>🏥 Disque Saúde: <b>136</b></span></div>
+        <div class="livro-card"><strong>Fontes</strong><span>Ministério da Saúde: Orientações à população em situação de enchentes. Secretaria da Saúde do Paraná: Guia para doença diarreica aguda. Sanepar: Limpeza de caixa-d'água. Portaria GM/MS nº 888/2021.</span></div></div>
+        <div class="livro-dica">Material educativo. Não substitui atendimento de saúde nem análise de laboratório.</div>` }
+  ];
+  PAGINAS[0].corpo = `<div class="livro-sumario">${PAGINAS.slice(1).map((p, i) => `<button type="button" data-pagina="${i + 1}"><b>${i + 1}</b><span>${p.t}</span></button>`).join('')}</div>`;
+  $('livro').innerHTML = PAGINAS.map((p, i) => `<article class="livro-pag" style="--p:${p.cor}" aria-label="${p.t}">
+      <div class="livro-arte"><small>${p.rotulo || 'Capítulo ' + i}</small><h3 tabindex="-1">${p.t}</h3><svg viewBox="0 0 300 300" aria-hidden="true"><clipPath id="moldura${i}"><rect width="300" height="300" rx="26"/></clipPath><g clip-path="url(#moldura${i})"><rect width="300" height="300" fill="#fff" opacity=".13"/>${ARTES[p.arte]}</g></svg></div>
+      <div class="livro-texto"><p class="livro-lead">${p.lead}</p>${p.corpo}</div></article>`).join('');
+  $('livro-pontos').innerHTML = PAGINAS.map((p, i) => `<button type="button" data-pagina="${i}" title="${p.t}" aria-label="${i ? 'Capítulo ' + i + ': ' : 'Capa: '}${p.t}">${i || '⌂'}</button>`).join('');
+
+  let paginaAtual = 0;
+  function abrirPagina(n, focar) {
+    paginaAtual = limitar(n, 0, PAGINAS.length - 1);
+    document.querySelectorAll('.livro-pag').forEach((el, i) => el.classList.toggle('atual', i === paginaAtual));
+    document.querySelectorAll('#livro-pontos button').forEach((b, i) => i === paginaAtual ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $('livro-volta').style.visibility = paginaAtual ? '' : 'hidden';
+    $('livro-vai').style.visibility = paginaAtual < PAGINAS.length - 1 ? '' : 'hidden';
+    if (focar) document.querySelector('.livro-pag.atual h3').focus({ preventScroll: true });
+  }
+  $('livro-volta').addEventListener('click', () => abrirPagina(paginaAtual - 1, true));
+  $('livro-vai').addEventListener('click', () => abrirPagina(paginaAtual + 1, true));
+  $('cartilha-ler').addEventListener('click', e => {
+    const b = e.target.closest('[data-pagina]');
+    if (b) abrirPagina(Number(b.dataset.pagina), true);
+  });
+  document.addEventListener('keydown', e => {   // setas do teclado viram a pagina
+    if (telaAtual !== 'cartilha' || $('cartilha-ler').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') abrirPagina(paginaAtual + 1, true);
+    if (e.key === 'ArrowLeft') abrirPagina(paginaAtual - 1, true);
+  });
+  $('livro-pdf').addEventListener('click', () => { abrirCartilha('ler'); window.print(); });
+  abrirPagina(0, false);
+
+  // Capitulo 8: evolucao do indice no bairro da coleta mais recente (SVG, para sair igual no PDF).
   function desenharCartilha() {
-    const el = $('cartilha-dinamica');
-    if (!dados.comunidades.length) {
-      el.textContent = 'Ainda não há comunidades monitoradas. Cadastre bairros em data/comunidades.csv e faça coletas com o sensor.';
+    const el = $('livro-grafico');
+    if (!dados.coletas.length) {
+      el.innerHTML = '<div class="livro-cards" style="--n:1"><div class="livro-card" style="text-align:center"><span class="ico">📡</span><strong>Ainda não há coletas</strong><span>Faça a primeira na aba Sensor e o gráfico aparece aqui.</span></div></div>';
       return;
     }
-    const comDado = dados.comunidades.filter(c => c.classificacao);
-    const boa = comDado.filter(c => c.classificacao === 'BOA').length;
-    const pct = comDado.length ? Math.round((boa / comDado.length) * 100) : 0;
-    el.textContent = `Responda 10 perguntas e descubra. No painel agora: ${pct}% dos pontos com classificação BOA, ${dados.alertas.length} alerta(s) e ${dados.coletas.length} coleta(s).`;
+    const bairro = dados.coletas[dados.coletas.length - 1].bairro;
+    const v = dados.coletas.filter(c => c.bairro.toLowerCase() === bairro.toLowerCase()).slice(-8);
+    const x = i => v.length === 1 ? 320 : 65 + i * 510 / (v.length - 1), y = n => 230 - n * 20;
+    const faixa = (a, b, cor) => `<rect x="30" y="${y(b)}" width="580" height="${y(a) - y(b)}" fill="${cor}" opacity=".16"/>`;
+    const boas = v.filter(c => c.classificacao === 'BOA').length;
+    const dif = v[v.length - 1].indice - v[0].indice;
+    const tendencia = v.length < 2 ? 'Faça mais coletas para ver a evolução.' : Math.abs(dif) < 0.3 ? 'A última nota ficou perto da primeira.' : dif > 0 ? 'A última nota é melhor que a primeira.' : 'A última nota é pior que a primeira.';
+    el.innerHTML = `<strong>${esc(nomeBairro(bairro))}: ${boas} de ${v.length} coleta(s) com classificação BOA. ${tendencia}</strong>
+      <svg viewBox="0 0 640 260" role="img" aria-label="Evolução do Índice AquaMap">${faixa(0, 5, CORES.RUIM)}${faixa(5, 8, CORES.REGULAR)}${faixa(8, 10, CORES.BOA)}
+        ${[0, 5, 8, 10].map(n => `<text x="24" y="${y(n) + 4}" text-anchor="end" font-size="12" fill="#5c6f7a">${n}</text>`).join('')}
+        <polyline points="${v.map((c, i) => `${x(i)},${y(c.indice)}`).join(' ')}" fill="none" stroke="#0b5e6e" stroke-width="3"/>
+        ${v.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.indice)}" r="8" fill="${CORES[c.classificacao]}" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${c.indice < 1.5 ? y(c.indice) - 14 : y(c.indice) + 24}" text-anchor="middle" font-size="12" font-weight="700" fill="#1a2b33">${fmt(c.indice, 1)}</text><text x="${x(i)}" y="250" text-anchor="middle" font-size="11" fill="#5c6f7a">${esc(dataCurta(c.data))}</text>`).join('')}</svg>
+      <div class="livro-dica">A cor da bolinha é a classificação: 🟢 BOA, 🟡 REGULAR, 🔴 RUIM. O pior indicador pode baixar a classificação mesmo com nota alta. <strong>Dados simulados</strong> pelo sensor do projeto.</div>`;
   }
 
   /* ---------- Cartilha: medir meu risco ----------
