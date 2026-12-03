@@ -251,6 +251,58 @@
   }
   .cartilha ul { padding-left: 1.2em; }
 
+  /* ---------- cartilha: medir meu risco ---------- */
+  .abas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .abas button { padding: 11px 20px; border-radius: 10px; border: 1px solid var(--lateral-ativo); background: #fff; color: var(--lateral); font: inherit; font-weight: 600; cursor: pointer; }
+  .abas button[aria-pressed="true"] { background: var(--lateral-ativo); color: #fff; }
+  .risco-chamada { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; max-width: 760px; margin-bottom: 16px; padding: 18px 20px; border-radius: 14px; background: var(--lateral); color: #fff; }
+  .risco-chamada strong { display: block; font-size: 1.15rem; }
+  .risco-chamada span { font-size: .9rem; opacity: .9; }
+  .risco-chamada button { padding: 11px 18px; border: none; border-radius: 10px; background: #fff; color: var(--lateral); font: inherit; font-weight: 700; cursor: pointer; }
+  .risco-grade { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+  .risco-grade[hidden] { display: none; }
+  .risco-grade aside { position: sticky; top: 20px; line-height: 1.55; font-size: .9rem; }
+  .risco-grade aside ul { padding-left: 1.2em; }
+  .risco-pergunta { margin: 0 0 16px; min-width: 0; }
+  .risco-pergunta.falta { border-color: var(--vermelho); }
+  .risco-pergunta legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-size: 1.08rem; font-weight: 700; color: var(--lateral); }
+  .risco-pergunta legend small { display: block; margin-bottom: 4px; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
+  .risco-opcoes { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .risco-opcoes label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 10px; background: #fafcfd; font-size: .93rem; line-height: 1.45; cursor: pointer; }
+  .risco-opcoes label:hover { border-color: var(--lateral-ativo); }
+  .risco-opcoes label:has(input:checked) { border-color: var(--lateral-ativo); background: #e3f1f4; }
+  .risco-opcoes label:focus-within { outline: 3px solid #bfe9f0; }
+  .risco-opcoes input { margin: 3px 0 0; flex-shrink: 0; accent-color: var(--lateral-ativo); }
+  .risco-fim { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .risco-fim [role=alert] { flex-basis: 100%; margin: 0; color: #b3322e; font-weight: 600; font-size: .88rem; }
+  .risco-fim [role=alert]:empty { display: none; }
+  .risco-relatorio { max-width: 860px; line-height: 1.6; }
+  .risco-relatorio h3 { margin: 26px 0 10px; }
+  .risco-relatorio header { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
+  .risco-placar { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; margin: 20px 0; }
+  .risco-num { font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--c); }
+  .risco-num small { font-size: 1.1rem; color: var(--texto-suave); }
+  .risco-placar h2 { margin: 0 0 6px; font-size: 1.35rem; color: var(--c); }
+  .risco-placar p { margin: 0 0 12px; }
+  .risco-barra { height: 10px; border-radius: 99px; overflow: hidden; background: #e6eef2; }
+  .risco-barra i { display: block; height: 100%; background: var(--b); }
+  .risco-item { margin-bottom: 14px; padding-left: 14px; border-left: 3px solid var(--b); break-inside: avoid; }
+  .risco-item p { margin: 3px 0 0; }
+  .risco-dia { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--borda); break-inside: avoid; }
+  @media (max-width: 1180px) { .risco-grade { grid-template-columns: 1fr; } .risco-grade aside { position: static; order: -1; } }
+  @media (max-width: 640px) { .risco-opcoes, .risco-placar { grid-template-columns: 1fr; } }
+  @media print {
+    .lateral, #toasts, .nao-imprimir { display: none !important; }
+    body { background: #fff; }
+    .tela.ativa { animation: none; }
+    .app { display: block; }
+    .principal { margin: 0 !important; padding: 0 !important; }
+    .risco-relatorio { max-width: none; font-size: .85rem; line-height: 1.45; }
+    .aviso-caixa { break-inside: avoid; }
+    .painel { border: none; box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
   @media (max-width: 1180px) {
     .kpis { grid-template-columns: repeat(2, 1fr); }
     .grade-foco, .grade-visao, .grade-monitor, .graficos-linha, .sensor-grade { grid-template-columns: 1fr; }
@@ -466,8 +518,47 @@
 
     <!-- ================= CARTILHA ================= -->
     <section id="tela-cartilha" class="tela">
-      <h2 class="titulo-tela">Cartilha Educacional</h2>
-      <p class="subtitulo-tela">Conceitos, saúde e regras em linguagem simples.</p>
+      <h2 class="titulo-tela nao-imprimir">Cartilha Educacional</h2>
+      <p class="subtitulo-tela nao-imprimir">Conceitos, saúde e um teste para saber se a água que você bebeu era boa ou ruim.</p>
+      <div class="abas nao-imprimir">
+        <button type="button" data-cartilha="ler" aria-pressed="true">📖 Ler a cartilha</button>
+        <button type="button" data-cartilha="risco" aria-pressed="false">🩺 Medir meu risco</button>
+      </div>
+
+      <div id="cartilha-risco" hidden>
+        <div class="risco-grade" id="risco-teste">
+          <form id="risco-form" novalidate>
+            <div id="risco-perguntas"></div>
+            <div class="painel risco-fim">
+              <div><strong id="risco-contador"></strong><br><span class="dica">Suas respostas ficam só neste navegador. Nada é enviado nem salvo.</span></div>
+              <button type="submit" class="btn-pequeno">Ver meu resultado</button>
+              <p role="alert" id="risco-erro"></p>
+            </div>
+          </form>
+          <aside>
+            <div class="painel">
+              <h3>A água que você bebeu era boa?</h3>
+              <p>Pense na <strong>última água que você bebeu</strong> e que deixou dúvida. Leva cerca de 3 minutos.</p>
+              <strong>O que você recebe</strong>
+              <ul>
+                <li>Índice de risco de 0 a 100.</li>
+                <li>Nível: baixo, moderado ou alto.</li>
+                <li>O que fazer, em ordem de importância.</li>
+                <li>Cuidados para os próximos 7 dias.</li>
+                <li>Relatório para salvar em PDF.</li>
+              </ul>
+              <div class="aviso-caixa" style="margin:0"><strong>Importante:</strong> o teste é educativo. Não é diagnóstico médico nem análise de laboratório.</div>
+            </div>
+          </aside>
+        </div>
+        <div id="risco-resultado" tabindex="-1" style="outline:none" hidden></div>
+      </div>
+
+      <div id="cartilha-ler">
+      <div class="risco-chamada">
+        <div><strong>Você bebeu água boa ou ruim?</strong><span>Responda 10 perguntas e veja o risco de ficar doente.</span></div>
+        <button type="button" data-cartilha="risco">Medir meu risco →</button>
+      </div>
       <article class="cartilha painel">
         <p>O AquaMap ajuda escolas e comunidades a acompanhar indicadores básicos da água: <strong>pH</strong>, <strong>turbidez</strong> e <strong>temperatura</strong>. Os valores sozinhos não substituem análise de laboratório, mas orientam quando repetir a medição ou acionar a comunidade.</p>
 
@@ -495,6 +586,7 @@
         <p><em>Exemplo:</em> pH 8,99, turbidez 31,11 NTU e 33,12 °C dão notas 9,03, 3,78 e 8,44. A média é <strong>7,08</strong>, mas a nota da turbidez está abaixo de 5: a classificação é <strong>RUIM</strong>.</p>
         <p><strong>Atenção:</strong> o número do índice é uma média e pode parecer alto mesmo com um indicador ruim. Olhe também a classificação e os alertas. Uma classificação BOA não atesta que a água é potável.</p>
       </article>
+      </div>
     </section>
 
     <!-- ================= SENSOR ================= -->
@@ -1073,6 +1165,160 @@
     const boa = comDado.filter(c => c.classificacao === 'BOA').length;
     const pct = comDado.length ? Math.round((boa / comDado.length) * 100) : 0;
     el.textContent = `Neste momento, ${pct}% dos pontos com coleta recente apresentam classificação BOA. Há ${dados.alertas.length} alerta(s) ativo(s) no painel e ${dados.coletas.length} coleta(s) no histórico.`;
+  }
+
+  /* ---------- Cartilha: medir meu risco ----------
+     Opcao = [texto, pontos de risco (0 a 3), nivel minimo do resultado (0 = nenhum, 1 = moderado, 2 = alto)].
+     Como no Indice AquaMap, a pior resposta limita o resultado: uma resposta critica nao e "compensada" pelas boas. */
+  const PERGUNTAS_RISCO = [
+    { id: 'origem', tema: 'Origem', texto: 'De onde veio a água que você bebeu?', bom: 'Água de origem tratada',
+      opcoes: [['Rede pública tratada ou água mineral lacrada', 0], ['Poço, cacimba ou carro-pipa', 2], ['Rio, igarapé, nascente, bica ou chuva', 3], ['Não sei', 2, 1]],
+      dica: 'Prefira água da rede tratada ou mineral lacrada. Água de poço, rio, igarapé ou chuva precisa de tratamento antes de beber, mesmo quando parece limpa.' },
+    { id: 'tratamento', tema: 'Tratamento', texto: 'A água foi tratada em casa antes de beber?', bom: 'Água fervida ou desinfetada antes de beber',
+      opcoes: [['Sim, fervida ou com hipoclorito de sódio', 0], ['Só filtrada ou coada', 1], ['Não, bebi direto', 3], ['Não sei', 2]],
+      dica: 'Filtre e depois ferva por 5 minutos, ou use 2 gotas de hipoclorito de sódio a 2,5% por litro e espere 30 minutos. Filtrar ou coar, sozinho, pode não eliminar os microrganismos.' },
+    { id: 'aparencia', tema: 'Aparência', texto: 'Como estava a aparência da água?', bom: 'Água transparente e sem partículas',
+      opcoes: [['Transparente, sem nada boiando', 0], ['Um pouco turva', 2, 1], ['Barrenta, colorida ou com sujeira', 3, 2], ['Não reparei', 1]],
+      dica: 'Não beba água turva ou com cor. As partículas protegem os microrganismos e atrapalham a desinfecção. Olhe a água em um copo transparente antes de beber.' },
+    { id: 'cheiro', tema: 'Cheiro e gosto', texto: 'A água tinha cheiro ou gosto estranho?', bom: 'Sem cheiro ou gosto estranho',
+      opcoes: [['Não, ou só um leve cheiro de cloro', 0], ['Gosto de terra, ferrugem ou mofo', 2, 1], ['Esgoto, ovo podre, combustível ou produto químico', 3, 2], ['Não reparei', 1]],
+      dica: 'Pare de beber essa água e avise a companhia de água ou a vigilância sanitária. Se a suspeita for de produto químico, ferver não resolve e pode até concentrar o contaminante.' },
+    { id: 'armazenamento', tema: 'Armazenamento', texto: 'Onde a água estava guardada?', bom: 'Água bem guardada',
+      opcoes: [['Embalagem lacrada, direto da rede ou caixa limpa e tampada', 0], ['Caixa tampada, mas sem limpeza há mais de 6 meses', 1], ['Caixa, balde ou recipiente aberto ou sujo', 3, 1], ['Não sei', 1]],
+      dica: 'Guarde a água em recipiente limpo e tampado, e lave a caixa d\'água a cada 6 meses.' },
+    { id: 'arredores', tema: 'Arredores', texto: 'Há esgoto, fossa, lixo, criação de animais, garimpo ou agrotóxico perto da fonte?', bom: 'Nenhuma fonte de poluição por perto',
+      opcoes: [['Não', 0], ['Sim, mas a certa distância', 2], ['Sim, bem perto', 3, 1], ['Não sei', 1]],
+      dica: 'Evite fontes perto de esgoto, lixo, animais ou produtos químicos e peça uma análise de laboratório da água à vigilância sanitária do município.' },
+    { id: 'eventos', tema: 'Chuva e rede', texto: 'Aconteceu algo fora do normal nos dias antes de você beber?', bom: 'Sem enchente, chuva forte ou problema na rede',
+      opcoes: [['Não', 0], ['Chuva forte', 1], ['Falta de água, obra ou cano quebrado', 2, 1], ['Enchente ou alagamento no local', 3, 2]],
+      dica: 'Depois de enchente, não use a água que teve contato com o alagamento. Após obra ou falta de água, deixe correr até sair limpa e trate antes de beber.' },
+    { id: 'outros', tema: 'Outras pessoas', texto: 'Mais alguém que bebeu dessa água passou mal?', bom: 'Ninguém mais passou mal',
+      opcoes: [['Não', 0], ['Sim, uma pessoa', 2, 1], ['Sim, duas ou mais pessoas', 3, 2], ['Não sei', 1]],
+      dica: 'Avise a unidade de saúde: várias pessoas doentes depois de beber a mesma água pode ser um surto. Ninguém deve continuar bebendo dela.' },
+    { id: 'sintomas', tema: 'Sintomas', texto: 'Você sentiu algo depois de beber? Marque o mais grave.', bom: 'Nenhum sintoma até agora',
+      opcoes: [['Nada até agora', 0], ['Enjoo ou dor de barriga leve', 2, 1], ['Diarreia, vômito ou febre', 3, 2],
+        ['Sangue nas fezes, vômito que não para, desmaio, confusão, falta de ar, pele ou olhos amarelados, ou muita sede com pouca urina', 3, 2]],
+      dica: 'Beba soro de reidratação oral (gratuito nas unidades de saúde) aos poucos, feito com água segura. Procure uma unidade de saúde se houver diarreia, vômito ou febre e não tome remédio por conta própria.' },
+    { id: 'grupo', tema: 'Quem bebeu', texto: 'Quem bebeu faz parte de algum grupo mais sensível?', bom: 'Fora dos grupos mais sensíveis',
+      opcoes: [['Não', 0], ['Criança pequena, pessoa idosa, gestante ou com baixa imunidade', 2]],
+      dica: 'Nesses grupos a desidratação é mais rápida e a doença pode ser mais grave. Procure atendimento logo no primeiro sintoma.' }
+  ];
+  const NIVEIS_RISCO = [
+    { nome: 'Risco baixo', cor: 'BOA', titulo: 'Você provavelmente bebeu uma água boa',
+      texto: 'Suas respostas não mostram sinais fortes de contaminação. Mesmo assim, só uma análise de laboratório confirma que a água é potável.',
+      plano: [['Hoje', 'Continue usando água tratada e recipientes limpos e tampados.'], ['Dias 2 a 6', 'Se surgir diarreia, vômito ou febre, procure uma unidade de saúde.'], ['Dia 7', 'Confira quando foi a última limpeza da caixa d\'água.']] },
+    { nome: 'Risco moderado', cor: 'REGULAR', titulo: 'Você pode ter bebido uma água contaminada',
+      texto: 'Há sinais de alerta nas suas respostas. Evite essa água até ter certeza de que ela é segura e observe seu corpo.',
+      plano: [['Hoje', 'Troque por água mineral lacrada ou tratada da forma correta.'], ['Dias 2 e 3', 'Observe enjoo, dor de barriga, diarreia, vômito e febre. Se aparecerem, procure uma unidade de saúde.'], ['Dias 4 a 6', 'Limpe o reservatório e peça orientação à vigilância sanitária.'], ['Dia 7', 'Refaça o teste com a água que você está bebendo agora.']] },
+    { nome: 'Risco alto', cor: 'RUIM', titulo: 'Você possivelmente bebeu uma água contaminada',
+      texto: 'Há sinais importantes de risco de infecção ou intoxicação. Pare de beber essa água agora e procure orientação em uma unidade de saúde, principalmente se tiver sintomas.',
+      plano: [['Hoje', 'Pare de beber essa água, avise quem também bebeu e procure orientação de saúde.'], ['Dias 2 e 3', 'Beba bastante água segura e observe os sintomas. Se piorarem, volte ao atendimento.'], ['Dias 4 a 6', 'Comunique a vigilância sanitária e peça a análise da água.'], ['Dia 7', 'Só volte a usar a fonte depois da orientação da vigilância.']] }
+  ];
+
+  // respostas = { id da pergunta: indice da opcao }
+  function calcularRisco(respostas) {
+    const itens = PERGUNTAS_RISCO.map(p => {
+      const [resposta, pontos, minimo = 0] = p.opcoes[respostas[p.id]];
+      return { p, resposta, pontos, minimo };
+    });
+    const maximo = PERGUNTAS_RISCO.reduce((s, p) => s + Math.max(...p.opcoes.map(o => o[1])), 0);
+    const soma = Math.round(itens.reduce((s, i) => s + i.pontos, 0) / maximo * 100);
+    // Fonte sem tratamento (poco, rio...): so filtrar = moderado; beber direto ou nao saber = alto.
+    const fonteBruta = respostas.origem === 1 || respostas.origem === 2;
+    if (fonteBruta && respostas.tratamento > 0) {
+      itens.find(i => i.p.id === 'tratamento').minimo = respostas.tratamento === 1 ? 1 : 2;
+    }
+    const minimo = Math.max(...itens.map(i => i.minimo));
+    const indice = Math.max(soma, [0, 25, 50][minimo]);
+    return {
+      indice, limitado: indice > soma, nivel: indice >= 50 ? 2 : indice >= 25 ? 1 : 0,
+      urgente: respostas.sintomas === 3,
+      atencao: itens.filter(i => i.pontos > 0).sort((a, b) => (b.p.id === 'sintomas') - (a.p.id === 'sintomas') || b.minimo - a.minimo || b.pontos - a.pontos)
+        .filter((i, pos) => pos < 4 || i.minimo === 2),
+      bons: itens.filter(i => i.pontos === 0)
+    };
+  }
+
+  function abrirCartilha(parte) {
+    $('cartilha-ler').hidden = parte !== 'ler';
+    $('cartilha-risco').hidden = parte !== 'risco';
+    document.querySelectorAll('.abas [data-cartilha]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cartilha === parte));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-cartilha]').forEach(b => b.addEventListener('click', () => abrirCartilha(b.dataset.cartilha)));
+
+  $('risco-perguntas').innerHTML = PERGUNTAS_RISCO.map((p, n) => `
+    <fieldset class="painel risco-pergunta" id="risco-${p.id}">
+      <legend><small>${String(n + 1).padStart(2, '0')} · ${p.tema}</small>${p.texto}</legend>
+      <div class="risco-opcoes">${p.opcoes.map((o, i) => `<label><input type="radio" name="${p.id}" value="${i}"><span>${o[0]}</span></label>`).join('')}</div>
+    </fieldset>`).join('');
+
+  function lerRespostasRisco() {
+    return Object.fromEntries([...new FormData($('risco-form'))].map(([k, v]) => [k, Number(v)]));
+  }
+  function contarRespostasRisco() {
+    $('risco-contador').textContent = `${Object.keys(lerRespostasRisco()).length} de ${PERGUNTAS_RISCO.length} perguntas respondidas`;
+  }
+  contarRespostasRisco();
+  $('risco-form').addEventListener('change', e => {
+    e.target.closest('fieldset').classList.remove('falta');
+    $('risco-erro').textContent = '';
+    contarRespostasRisco();
+  });
+  $('risco-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const respostas = lerRespostasRisco();
+    const faltam = PERGUNTAS_RISCO.filter(p => respostas[p.id] === undefined);
+    if (faltam.length) {
+      faltam.forEach(p => $('risco-' + p.id).classList.add('falta'));
+      $('risco-erro').textContent = faltam.length === 1 ? 'Falta 1 pergunta para ver o resultado.' : `Faltam ${faltam.length} perguntas para ver o resultado.`;
+      $('risco-' + faltam[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    mostrarRisco(calcularRisco(respostas));
+  });
+
+  function mostrarRisco(r) {
+    const n = NIVEIS_RISCO[r.nivel];
+    const caixa = $('risco-resultado');
+    caixa.innerHTML = `
+      <div class="abas nao-imprimir">
+        <button type="button" id="risco-pdf" aria-pressed="true">🖨️ Exportar em PDF</button>
+        <button type="button" id="risco-refazer">↺ Refazer o teste</button>
+      </div>
+      <article class="painel risco-relatorio" style="--c:${COR_TEXTO[n.cor]};--b:${CORES[n.cor]}">
+        <header><div><strong>AquaMap</strong><br><span class="dica">Relatório educativo de risco · ${new Date().toLocaleDateString('pt-BR')}</span></div></header>
+        ${r.urgente ? '<div class="aviso-caixa erro" style="margin:16px 0 0;font-size:1rem"><strong>🚨 Procure atendimento de urgência agora.</strong> Você marcou um sinal de gravidade. Ligue 192 (SAMU) ou vá à UPA ou ao hospital mais próximo, seja qual for a causa.</div>' : ''}
+        <div class="risco-placar">
+          <div><div class="risco-num">${r.indice}<small>/100</small></div><span class="dica">índice de risco</span></div>
+          <div>
+            <h2>${n.nome}: ${n.titulo.charAt(0).toLowerCase() + n.titulo.slice(1)}</h2>
+            <p>${n.texto}</p>
+            <div class="risco-barra"><i style="width:${r.indice}%"></i></div>
+            ${r.limitado ? '<p class="dica" style="margin:8px 0 0">Uma resposta de alerta elevou o resultado: ela pesa mais do que a soma das outras.</p>' : ''}
+          </div>
+        </div>
+        <h3>${r.atencao.length ? 'Comece por aqui' : 'Nada urgente: mantenha os cuidados'}</h3>
+        ${r.atencao.map(i => `<div class="risco-item"><strong>${i.p.texto}</strong><br><span class="dica">Sua resposta: ${i.resposta}</span><p>${r.urgente && i.p.id === 'sintomas' ? 'Vá agora a um serviço de urgência ou ligue 192. Não espere melhorar, não tome remédio por conta própria e não dê líquidos a quem estiver desmaiado ou confuso.' : i.p.dica}</p></div>`).join('')}
+        ${r.bons.length ? `<h3>Pontos a favor</h3><ul>${r.bons.map(i => `<li>${i.p.bom}</li>`).join('')}</ul>` : ''}
+        <h3>Próximos 7 dias</h3>
+        ${n.plano.map(([dia, tarefa]) => `<div class="risco-dia"><strong>${dia}</strong><span>${r.urgente && dia === 'Hoje' ? 'Procure atendimento de urgência agora. Pare de beber essa água e avise quem também bebeu.' : r.urgente && dia === 'Dias 2 e 3' ? 'Siga a orientação do atendimento. Se piorar, volte imediatamente.' : tarefa}</span></div>`).join('')}
+        <p>Algumas doenças, como hepatite A e leptospirose, podem levar semanas para dar sinais. Se adoecer depois, conte no atendimento que bebeu essa água.</p>
+        <div class="aviso-caixa"><strong>Onde pedir ajuda:</strong> SAMU 192 (emergência) · Disque-Intoxicação 0800 722 6001 (produto químico) · Disque Saúde 136 · unidade de saúde mais próxima.</div>
+        <p class="dica">Este relatório é educativo e foi gerado a partir das suas respostas. A pontuação foi definida pelo projeto e não foi validada clinicamente. Não é diagnóstico médico nem laudo da água: só um profissional de saúde avalia sintomas e só o laboratório confirma contaminação.</p>
+      </article>`;
+    $('risco-pdf').addEventListener('click', () => window.print());
+    $('risco-refazer').addEventListener('click', () => {
+      $('risco-form').reset();
+      contarRespostasRisco();
+      caixa.hidden = true;
+      $('risco-teste').hidden = false;
+      window.scrollTo(0, 0);
+    });
+    $('risco-teste').hidden = true;
+    caixa.hidden = false;
+    caixa.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
 
   /* ---------- Sensor (substitui o SensorApp do terminal) ---------- */

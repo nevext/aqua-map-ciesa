@@ -199,7 +199,7 @@ O painel tem um menu lateral com quatro telas. A página consulta `/api/dados` a
 - **Gráficos de pH, turbidez e temperatura** com a faixa adequada sombreada e os pontos fora dela em vermelho;
 - **Ranking dos fatores de contaminação** (quantas coletas tiveram cada problema) e **tabela das últimas coletas**.
 
-**Cartilha Educacional:** texto em linguagem simples, com estatísticas do sistema e a explicação de como o índice é calculado.
+**Cartilha Educacional:** texto em linguagem simples, com estatísticas do sistema e a explicação de como o índice é calculado. Inclui o teste "Medir meu risco": 10 perguntas sobre a água consumida que resultam em risco baixo, moderado ou alto, com recomendações e relatório em PDF. O teste é educativo e não substitui atendimento médico nem análise de laboratório.
 
 **Sensor:** cadastro do responsável e do bairro, **Coletar agora**, **Simular próximo mês**, **Agendar próxima coleta**, o registro da sessão e o botão **Reiniciar dados (guardando backup)**. Depois de cada coleta, a tela mostra o índice, a variação em relação à coleta anterior e as réguas dos indicadores.
 
