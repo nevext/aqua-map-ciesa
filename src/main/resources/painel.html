@@ -4,65 +4,96 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AquaMap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --lateral: #0b3d47;
-    --lateral-hover: #0e4f5c;
-    --lateral-ativo: #147a8a;
-    --fundo: #f1f5f8;
+    --lateral: #0d3f4f;
+    --lateral-hover: rgba(255,255,255,.07);
+    --lateral-ativo: #13798b;
+    --azul: #2b7de0;
+    --fundo: #eef5f9;
     --cartao: #fff;
-    --texto: #1a2b33;
-    --texto-suave: #5c6f7a;
-    --verde: #2e9d4f;
-    --amarelo: #c99200;
-    --vermelho: #d9534f;
+    --titulo: #0f2b3a;
+    --texto: #18323f;
+    --texto-suave: #5d707b;
+    --verde: #24a058;
+    --amarelo: #eba209;
+    --vermelho: #e0453f;
     --cinza: #8a9aa3;
-    --verde-bg: #e6f5ea;
-    --amarelo-bg: #fff6dc;
-    --vermelho-bg: #fdecea;
-    --borda: #dde5ea;
-    --sombra: 0 1px 2px rgba(11,61,71,.05), 0 4px 14px rgba(11,61,71,.05);
+    --verde-bg: #e4f5ea;
+    --amarelo-bg: #fff3d6;
+    --vermelho-bg: #fde8e7;
+    --borda: #e2ebf0;
+    --sombra: 0 1px 2px rgba(15,43,58,.04), 0 6px 20px rgba(15,43,58,.06);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
+  body {
+    margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--texto);
+    background: var(--fundo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath d='M0 120C240 40 420 170 720 110S1200 20 1440 80V0H0Z' fill='%23dbeaf3' opacity='.7'/%3E%3Cpath d='M0 70C300 150 520 20 820 70S1260 150 1440 40V0H0Z' fill='%23e4f0f7'/%3E%3C/svg%3E") top left / 100% 220px no-repeat;
+  }
 
   .app { display: flex; min-height: 100vh; }
 
   /* ---------- menu lateral ---------- */
   .lateral {
-    width: 240px; flex-shrink: 0; background: var(--lateral); color: #e8f4f6;
-    display: flex; flex-direction: column; padding: 20px 0;
+    width: 235px; flex-shrink: 0; color: #e8f4f6; overflow-y: auto;
+    background: linear-gradient(180deg, #0e4555 0%, #0b3a49 55%, #0a3442 100%);
+    display: flex; flex-direction: column; padding: 30px 0 20px;
     position: fixed; top: 0; left: 0; bottom: 0; z-index: 1000;
   }
-  .lateral-marca { padding: 0 20px 24px; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 12px; }
-  .lateral-marca h1 { margin: 0; font-size: 1.4rem; font-weight: 700; }
-  .lateral-marca p { margin: 6px 0 0; font-size: .75rem; opacity: .75; }
+  .lateral::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 130px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 130' preserveAspectRatio='none'%3E%3Cpath d='M0 60C50 30 90 85 150 60S220 30 240 45V130H0Z' fill='%23136377' opacity='.45'/%3E%3Cpath d='M0 90C60 65 110 115 170 92S225 75 240 82V130H0Z' fill='%231a7891' opacity='.35'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  }
+  .lateral-marca { display: flex; align-items: center; gap: 12px; padding: 0 22px 34px; }
+  .lateral-marca svg { width: 52px; height: 62px; flex-shrink: 0; }
+  .lateral-marca h1 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+  .lateral-marca p { margin: 4px 0 0; font-size: .72rem; line-height: 1.35; opacity: .75; }
   .nav-btn {
-    display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; border: none; background: transparent;
-    color: inherit; font: inherit; padding: 14px 20px; cursor: pointer;
-    border-left: 4px solid transparent; transition: background .15s;
+    display: flex; gap: 12px; align-items: center; width: calc(100% - 12px); text-align: left; border: none; background: transparent;
+    color: #e3f1f4; font: inherit; font-size: .88rem; font-weight: 500; padding: 11px 12px; margin: 2px 0 2px 12px; white-space: nowrap; cursor: pointer;
+    border-radius: 14px 0 0 14px; transition: background .15s; position: relative; z-index: 1;
   }
   .nav-btn:hover { background: var(--lateral-hover); }
-  .nav-btn.ativo { background: var(--lateral-ativo); border-left-color: #7ee0f0; font-weight: 600; }
-  .nav-btn .ico { width: 22px; text-align: center; }
-  .lateral-rodape { margin-top: auto; padding: 16px 20px; font-size: .7rem; opacity: .65; }
+  .nav-btn.ativo { background: linear-gradient(90deg, #1a8196, #136f82); font-weight: 600; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .nav-btn .ico { width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; }
+  .nav-btn .ico svg { width: 22px; height: 22px; }
+  .nav-btn.ativo .ico { background: #fff; color: #13798b; }
+  .nav-btn.ativo .ico svg { width: 18px; height: 18px; }
+  .lateral-sep { height: 1px; background: rgba(255,255,255,.13); margin: 22px 22px; }
+  .lateral-status { padding: 0 24px; font-size: .84rem; line-height: 1.55; position: relative; z-index: 1; }
+  .lateral-status strong { display: flex; align-items: center; gap: 9px; font-size: .9rem; margin-bottom: 14px; color: #fff; }
+  .lateral-status strong i { width: 12px; height: 12px; border-radius: 50%; background: #2fc46e; box-shadow: 0 0 0 4px rgba(47,196,110,.18); }
+  .lateral-status.off strong i { background: var(--vermelho); box-shadow: 0 0 0 4px rgba(224,69,63,.2); }
+  .lateral-status span { opacity: .85; }
 
-  .principal { flex: 1; margin-left: 240px; padding: 24px 28px 36px; min-width: 0; }
+  .principal { flex: 1; margin-left: 235px; padding: 24px 22px 20px 22px; min-width: 0; }
   .tela { display: none; }
   .tela.ativa { display: block; animation: surgir .2s ease; }
   @keyframes surgir { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-  .titulo-tela { margin: 0 0 4px; font-size: 1.6rem; color: var(--lateral); }
-  .subtitulo-tela { margin: 0 0 18px; color: var(--texto-suave); font-size: .95rem; }
+  .titulo-tela { margin: 0 0 4px; font-size: 1.55rem; font-weight: 700; color: var(--titulo); letter-spacing: -.01em; }
+  .subtitulo-tela { margin: 0 0 18px; color: var(--texto); font-size: .86rem; }
+  .cabeca { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+  .cabeca-titulo { border-left: 4px solid var(--lateral-ativo); padding-left: 18px; }
+  .cabeca-titulo .subtitulo-tela { margin: 0; }
+  .pilula-auto {
+    display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 99px; background: rgba(255,255,255,.75);
+    border: 1px solid #cfe0ea; font-size: .78rem; color: var(--texto); box-shadow: var(--sombra); white-space: nowrap; cursor: pointer; font-family: inherit;
+  }
+  .pilula-auto svg { width: 18px; height: 18px; color: var(--lateral-ativo); }
+  .pilula-auto i { width: 8px; height: 8px; border-radius: 50%; background: #2fc46e; }
+  .pilula-auto.parada i { background: var(--cinza); }
 
   .painel {
-    background: var(--cartao); border-radius: 14px; padding: 18px 20px;
+    background: var(--cartao); border-radius: 16px; padding: 18px 20px;
     border: 1px solid var(--borda); box-shadow: var(--sombra);
   }
-  .painel h3 { margin: 0; font-size: 1.05rem; color: var(--lateral); }
+  .painel h3 { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--titulo); }
   .painel-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
   .dica { font-size: .8rem; color: var(--texto-suave); }
   .vazio { color: var(--texto-suave); font-style: italic; font-size: .9rem; }
@@ -75,92 +106,181 @@
   .chip.ruim { background: var(--vermelho-bg); color: #b3322e; }
   .chip.aviso { background: var(--amarelo-bg); color: #8a6500; }
 
-  /* ---------- faixa de situacao ---------- */
-  .situacao {
-    display: flex; align-items: center; gap: 18px; padding: 20px 24px; border-radius: 16px; color: #fff;
-    margin-bottom: 16px; box-shadow: var(--sombra); transition: background .4s;
-    background: linear-gradient(110deg, #5c6f7a, #46586a);
-  }
-  .situacao[data-nivel="BOA"] { background: linear-gradient(110deg, #2e9d4f, #1f7a3a); }
-  .situacao[data-nivel="REGULAR"] { background: linear-gradient(110deg, #b88700, #946b00); }
-  .situacao[data-nivel="RUIM"] { background: linear-gradient(110deg, #d9534f, #b03632); }
-  .situacao-icone { font-size: 2.6rem; line-height: 1; }
-  .situacao-texto { flex: 1; min-width: 0; }
-  .situacao-texto strong { display: block; font-size: 1.45rem; line-height: 1.25; }
-  .situacao-texto span { font-size: .95rem; opacity: .95; }
-  .situacao-aviso { font-size: .75rem; opacity: .85; max-width: 230px; text-align: right; line-height: 1.4; }
-
-  /* ---------- cartoes de numeros ---------- */
+  /* ---------- cartoes de numeros (Monitoramento) ---------- */
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
   .kpi {
-    background: var(--cartao); border-radius: 14px; padding: 16px 18px 14px; border: 1px solid var(--borda);
+    background: var(--cartao); border-radius: 16px; padding: 16px 18px 14px; border: 1px solid var(--borda);
     border-top: 4px solid var(--c, var(--lateral-ativo)); box-shadow: var(--sombra);
   }
   .kpi .rotulo { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-suave); font-weight: 600; }
-  .kpi .valor { font-size: 2.2rem; font-weight: 800; line-height: 1.15; margin-top: 4px; color: var(--c, var(--lateral)); font-variant-numeric: tabular-nums; }
+  .kpi .valor { font-size: 2.2rem; font-weight: 800; line-height: 1.15; margin-top: 4px; color: var(--c, var(--titulo)); font-variant-numeric: tabular-nums; }
   .kpi .detalhe { font-size: .8rem; color: var(--texto-suave); margin-top: 2px; }
-  .kpi .mini { height: 6px; background: #e6eef2; border-radius: 99px; margin-top: 10px; overflow: hidden; }
-  .kpi .mini i { display: block; height: 100%; background: var(--c); border-radius: 99px; transition: width .6s; }
+
+  .chip-ico { display: inline-flex; align-items: center; gap: 6px; }
+  .chip-ico svg { width: 13px; height: 13px; }
+
+  /* ---------- Visão Geral: cartoes do topo ---------- */
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1.08fr 1fr; gap: 18px; margin-bottom: 16px; }
+  .card {
+    position: relative; overflow: hidden; display: flex; gap: 20px; align-items: flex-start; min-height: 112px;
+    padding: 20px 22px 16px; border-radius: 18px; border: 1px solid rgba(255,255,255,.9); box-shadow: var(--sombra);
+    background: linear-gradient(120deg, #fff 40%, var(--tom) 100%);
+  }
+  .card > svg.onda { position: absolute; right: 0; bottom: 0; width: 62%; height: 70%; pointer-events: none; }
+  .card-ico {
+    position: relative; width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
+    background: var(--c); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .card-ico svg { width: 26px; height: 26px; }
+  .card-corpo { position: relative; flex: 1; min-width: 0; }
+  .card-titulo { font-size: .9rem; font-weight: 600; color: var(--titulo); }
+  .card-valor { font-size: 1.85rem; font-weight: 700; color: var(--titulo); line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .card-det { font-size: .76rem; color: var(--texto); margin-top: 6px; }
+  .card-barra { height: 6px; max-width: 240px; border-radius: 99px; background: #d9eee1; margin-top: 8px; overflow: hidden; }
+  .card-barra i { display: block; height: 100%; border-radius: 99px; background: var(--verde); transition: width .6s; }
+  .card-selo { position: absolute; top: 16px; right: 18px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
+  .card-selo svg { width: 16px; height: 16px; }
+
+  /* ---------- faixa de situacao ---------- */
+  .situacao {
+    display: flex; align-items: center; gap: 18px; padding: 13px 24px 13px 28px; border-radius: 16px; color: #fff; margin-bottom: 16px;
+    background: linear-gradient(100deg, #0f4d60 0%, #0d4253 60%, #0f4a5c 100%); box-shadow: 0 8px 22px rgba(13,63,79,.22);
+    position: relative; overflow: hidden; cursor: pointer; border: none; width: 100%; text-align: left; font: inherit;
+  }
+  .situacao::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 70' preserveAspectRatio='none'%3E%3Cpath d='M380 70C500 20 640 60 760 30S930 0 1000 20V70Z' fill='%23ffffff' opacity='.04'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  }
+  .situacao-icone { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--c, #2b8fd6); flex-shrink: 0; }
+  .situacao-icone svg { width: 22px; height: 22px; }
+  .situacao-texto { flex: 1; min-width: 0; }
+  .situacao-texto strong { display: block; font-size: 1.02rem; font-weight: 700; line-height: 1.35; }
+  .situacao-texto span { font-size: .8rem; opacity: .9; }
+  .situacao-seta { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); display: grid; place-items: center; flex-shrink: 0; }
+  .situacao-seta svg { width: 15px; height: 15px; }
+  .situacao:focus-visible { outline: 3px solid #7ee0f0; outline-offset: 2px; }
 
   /* ---------- medidor + indicadores ---------- */
-  .grade-foco { display: grid; grid-template-columns: minmax(280px, .85fr) 1.5fr; gap: 16px; margin-bottom: 16px; }
-  .gauge-caixa { text-align: center; }
-  .gauge { width: 100%; max-width: 320px; display: block; margin: 0 auto; }
-  .gauge-num { font-size: 3.2rem; font-weight: 800; line-height: 1; margin-top: -6px; font-variant-numeric: tabular-nums; }
-  .gauge-de { font-size: 1rem; font-weight: 500; color: var(--texto-suave); }
-  .gauge-formula { margin-top: 10px; font-size: .84rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
-  .legenda-cores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
-  .botao-link { border: none; background: none; color: var(--lateral-ativo); cursor: pointer; font: inherit; font-size: .8rem; text-decoration: underline; padding: 0; }
+  .grade-foco { display: grid; grid-template-columns: minmax(300px, 1fr) 1.92fr; gap: 16px; margin-bottom: 16px; }
+  .grade-foco > .painel { padding: 14px 20px; }
+  .painel-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .painel-topo h3 { display: flex; align-items: center; gap: 12px; }
+  .painel-topo h3 svg { width: 22px; height: 22px; color: var(--lateral); flex-shrink: 0; }
+  .foco-data { display: inline-flex; align-items: center; gap: 7px; font-size: .76rem; color: var(--texto); }
+  .foco-data svg { width: 15px; height: 15px; color: var(--texto-suave); }
+  .gauge-caixa { text-align: center; display: flex; flex-direction: column; }
+  .gauge { width: 100%; max-width: 270px; display: block; margin: -6px auto 0; }
+  .gauge-num { font-size: 2.6rem; font-weight: 800; line-height: 1; margin-top: -22px; color: var(--titulo); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .gauge-de { font-size: 1.15rem; font-weight: 500; color: var(--titulo); }
+  .gauge-chip {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 3px 12px; border-radius: 8px; border: none;
+    font: inherit; font-size: .78rem; font-weight: 800; letter-spacing: .02em; color: #fff; background: var(--cinza); cursor: help;
+  }
+  .gauge-chip svg { width: 15px; height: 15px; }
+  .gauge-formula { margin-top: 8px; font-size: .74rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .variacao { display: inline-flex; align-items: center; gap: 8px; margin: 12px auto 0; padding: 6px 18px; border-radius: 99px; background: #eef4f7; font-size: .8rem; }
+  .variacao[hidden] { display: none; }
+  .variacao b { font-weight: 700; }
+  .variacao svg { width: 16px; height: 16px; }
+  .botao-link { border: none; background: none; color: var(--lateral-ativo); cursor: pointer; font: inherit; font-size: .78rem; text-decoration: underline; padding: 0; }
 
+  .legenda-status { display: flex; gap: 22px; font-size: .74rem; color: var(--texto); }
+  .legenda-status i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
   .ind-linha {
-    display: grid; grid-template-columns: 150px 1fr 150px; gap: 16px; align-items: center;
-    padding: 14px 0; border-bottom: 1px solid var(--borda);
+    display: grid; grid-template-columns: 180px 1fr 150px; gap: 22px; align-items: center;
+    padding: 9px 16px; border: 1px solid var(--borda); border-radius: 14px; margin-bottom: 8px; background: #fff;
   }
-  .ind-linha:last-child { border-bottom: none; padding-bottom: 2px; }
-  .ind-nome { font-size: .85rem; font-weight: 700; display: flex; align-items: center; gap: 7px; }
-  .ind-nome i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .ind-valor { font-size: 1.9rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .ind-valor small { font-size: .8rem; font-weight: 500; color: var(--texto-suave); margin-left: 3px; }
+  .ind-linha:last-child { margin-bottom: 0; }
+  .ind-esq { display: flex; align-items: center; gap: 14px; }
+  .ind-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--icobg); color: var(--icocor); }
+  .ind-ico svg { width: 24px; height: 24px; }
+  .ind-nome { font-size: .9rem; font-weight: 700; color: var(--titulo); }
+  .ind-valor { font-size: 1.35rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .ind-valor small { font-size: .78rem; font-weight: 600; color: var(--titulo); margin-left: 4px; }
   .ind-lado { text-align: right; }
-  .ind-nota { font-size: .8rem; color: var(--texto-suave); margin-top: 5px; font-variant-numeric: tabular-nums; }
-  .ind-nota b { color: var(--texto); font-size: .95rem; }
+  .ind-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+  .ind-status svg { width: 14px; height: 14px; }
+  .ind-nota { font-size: .84rem; color: var(--titulo); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .ind-nota b { font-weight: 800; }
 
-  .trilho { position: relative; height: 16px; background: #e6eef2; border-radius: 99px; margin-top: 6px; }
-  .zona { position: absolute; top: 0; bottom: 0; min-width: 6px; background: #9fd9b0; border-radius: 99px; }
+  .trilho { position: relative; height: 15px; background: #e8eef1; border-radius: 99px; margin: 4px 0 8px; }
+  .zona { position: absolute; top: 0; bottom: 0; min-width: 6px; background: #94d6a6; border-radius: 99px; }
   .marca {
-    position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff;
-    box-shadow: 0 1px 5px rgba(0,0,0,.4); transform: translate(-50%, -50%); transition: left .6s;
+    position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 1px 5px rgba(0,0,0,.3); transform: translate(-50%, -50%); transition: left .6s;
   }
-  .escala { display: flex; justify-content: space-between; font-size: .7rem; color: var(--texto-suave); margin-top: 6px; }
-  .escala .ideal { color: #1d7a3a; font-weight: 600; }
+  .escala { position: relative; display: flex; justify-content: space-between; font-size: .68rem; color: var(--texto); }
+  .escala .ideal { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 
   /* ---------- mapa + alertas ---------- */
-  .grade-visao { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
-  #mapa { height: 470px; border-radius: 10px; z-index: 1; }
-  .pino {
-    width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; color: #fff; font-weight: 800; font-size: .95rem;
-    display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); font-variant-numeric: tabular-nums;
+  .grade-visao { display: grid; grid-template-columns: 1.92fr 1fr; gap: 16px; align-items: stretch; }
+  .grade-visao .painel { padding: 14px 10px 10px; display: flex; flex-direction: column; }
+  .grade-visao .painel-topo { padding: 0 8px; margin-bottom: 10px; }
+  .btn-contorno {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; border: 1px solid #c9d8e0; background: #fff;
+    color: var(--titulo); font: inherit; font-size: .76rem; cursor: pointer;
   }
-  .pino.sel { box-shadow: 0 0 0 4px rgba(11,61,71,.55), 0 2px 8px rgba(0,0,0,.4); }
-  .pino.RUIM { animation: pulsar 1.6s infinite; }
-  /* coleta fixa (simulada, sem sensor): quadrado com borda tracejada e menor */
-  .pino.fixa { width: 34px; height: 34px; border-radius: 8px; border: 2px dashed #fff; font-size: .8rem; opacity: .9; animation: none; }
-  .legenda-mapa i.fixa { border-radius: 3px; border: 1px dashed #5c6f7a; background: #fff; }
-  @keyframes pulsar { 0% { box-shadow: 0 0 0 0 rgba(217,83,79,.6), 0 2px 8px rgba(0,0,0,.4); } 70% { box-shadow: 0 0 0 16px rgba(217,83,79,0), 0 2px 8px rgba(0,0,0,.4); } 100% { box-shadow: 0 0 0 0 rgba(217,83,79,0), 0 2px 8px rgba(0,0,0,.4); } }
+  .btn-contorno:hover { border-color: var(--lateral-ativo); }
+  .btn-texto { display: inline-flex; align-items: center; gap: 6px; border: none; background: none; color: #1b6b9a; font: inherit; font-size: .8rem; cursor: pointer; padding: 4px; }
+  .btn-contorno svg, .btn-texto svg { width: 14px; height: 14px; }
+  .mini-mapa-caixa { position: relative; flex: 1; min-height: 175px; }
+  #mapa { position: absolute; inset: 0; border-radius: 12px; z-index: 1; }
+  .mapa-info {
+    position: absolute; right: 12px; top: 14px; z-index: 500; width: 225px; padding: 14px 18px; border-radius: 12px; background: #fff;
+    box-shadow: 0 6px 20px rgba(0,0,0,.2); font-size: .8rem;
+  }
+  .mapa-info strong { display: block; font-size: .86rem; color: var(--titulo); margin-bottom: 4px; }
+  .mapa-info span i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+  .mapa-info .btn-texto { padding: 0; margin-top: 7px; }
+  #mapa-completo { height: calc(100vh - 150px); min-height: 420px; border-radius: 12px; z-index: 1; }
+  .pino-wrap svg { display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+  .pino-wrap.sel svg { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+  .pino-wrap .pino-rotulo { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); background: #fff; color: var(--titulo); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; }
   .leaflet-div-icon.pino-wrap { background: none; border: none; }
   .legenda-mapa { background: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.3); font-size: .78rem; line-height: 1.9; }
   .legenda-mapa i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .legenda-mapa i.fixa { border-radius: 3px; border: 1px dashed #5c6f7a; background: #fff; }
 
-  .feed { max-height: 470px; overflow-y: auto; padding-right: 4px; }
+  .tranquilo {
+    flex: 1; display: flex; align-items: center; gap: 22px; padding: 14px 40px; border-radius: 14px; position: relative; overflow: hidden;
+    background: linear-gradient(110deg, #edf8f1, #e2f3ea); border: 1px solid #d3ecdc; min-height: 112px;
+  }
+  .tranquilo > i { width: 40px; height: 40px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  .tranquilo > i svg { width: 22px; height: 22px; }
+  .tranquilo strong { display: block; font-size: 1.05rem; color: var(--titulo); margin-bottom: 6px; }
+  .tranquilo span { font-size: .8rem; }
+  .tranquilo > div { padding-right: 70px; }
+  .tranquilo .folha { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); width: 64px; height: 64px; opacity: .9; }
+  .feed { display: grid; gap: 8px; padding: 0 2px; }
   .alerta {
-    display: flex; gap: 12px; padding: 12px 14px; margin-bottom: 10px; border-radius: 10px;
+    display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px;
     background: #fafcfd; border: 1px solid var(--borda); border-left: 5px solid var(--c);
   }
-  .alerta-icone { font-size: 1.5rem; line-height: 1.2; }
-  .alerta-topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .alerta-icone { font-size: 1.3rem; line-height: 1.2; }
+  .alerta-topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 2px; font-size: .84rem; }
   .alerta-topo small { color: var(--texto-suave); margin-left: auto; }
-  .alerta p { margin: 4px 0 0; font-size: .86rem; line-height: 1.5; }
-  .alerta p b { color: var(--lateral); }
+  .alerta p { margin: 2px 0 0; font-size: .8rem; line-height: 1.45; }
+  .alerta p b { color: var(--titulo); }
+  .alertas-mais { font-size: .76rem; color: var(--texto-suave); text-align: center; padding: 2px 0 0; }
+
+  dialog.janela { border: none; border-radius: 18px; padding: 22px 24px; width: min(680px, calc(100vw - 32px)); max-height: 80vh; box-shadow: 0 20px 60px rgba(0,0,0,.3); color: var(--texto); }
+  dialog.janela::backdrop { background: rgba(11,40,52,.45); }
+  dialog.janela .feed { max-height: 60vh; overflow-y: auto; }
+
+  /* ---------- configuracoes / sobre ---------- */
+  .grade-config { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .opcao-linha { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--borda); font-size: .9rem; }
+  .opcao-linha:last-child { border-bottom: none; }
+  .opcao-linha select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda); font: inherit; background: #fff; }
+  .chave { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .chave input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .chave span { position: absolute; inset: 0; border-radius: 99px; background: #c9d6dd; transition: background .2s; }
+  .chave span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .chave input:checked + span { background: var(--lateral-ativo); }
+  .chave input:checked + span::after { transform: translateX(20px); }
+  .chave input:focus-visible + span { outline: 3px solid #7ee0f0; outline-offset: 2px; }
+  .sobre p, .sobre li { font-size: .9rem; line-height: 1.6; }
+  .sobre ul { padding-left: 1.2em; margin: 8px 0 0; }
 
   /* ---------- monitoramento ---------- */
   .barra-filtro { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 16px; }
@@ -246,7 +366,7 @@
   @keyframes toast-entra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
   /* ---------- cartilha: cabe inteira na tela, sem rolagem. A letra acompanha o tamanho da janela (medidas em em). ---------- */
-  #tela-cartilha.ativa { display: flex; flex-direction: column; gap: 1em; height: calc(100vh - 48px); margin-bottom: -12px; font-size: clamp(11.5px, min(2.05vh, 1.1vw), 21px); line-height: 1.45; }
+  #tela-cartilha.ativa { display: flex; flex-direction: column; gap: 1em; height: calc(100vh - 44px); margin-bottom: -12px; font-size: clamp(11.5px, min(2.05vh, 1.1vw), 21px); line-height: 1.45; }
   #tela-cartilha .painel { padding: 1em 1.2em; min-width: 0; min-height: 0; }
   #tela-cartilha h3 { font-size: 1.15em; }
   #tela-cartilha p { margin: 0; }
@@ -350,25 +470,31 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
+  @media (max-width: 1360px) {
+    .ind-linha { grid-template-columns: 150px 1fr 140px; gap: 16px; }
+    .cards { gap: 14px; }
+    .card { padding: 18px 18px 16px; gap: 14px; }
+  }
   @media (max-width: 1180px) {
-    .kpis { grid-template-columns: repeat(2, 1fr); }
-    .grade-foco, .grade-visao, .grade-monitor, .graficos-linha, .sensor-grade { grid-template-columns: 1fr; }
-    .ind-linha { grid-template-columns: 1fr; gap: 8px; }
-    .ind-lado { text-align: left; }
+    .kpis, .cards { grid-template-columns: repeat(2, 1fr); }
+    .grade-foco, .grade-visao, .grade-monitor, .graficos-linha, .sensor-grade, .grade-config { grid-template-columns: 1fr; }
+    .mini-mapa-caixa { min-height: 300px; }
   }
   @media (max-width: 960px) {
     .lateral { width: 200px; }
     .principal { margin-left: 200px; padding: 16px; }
-    .situacao { flex-wrap: wrap; }
-    .situacao-texto { flex: 1 1 240px; }
-    .situacao-aviso { flex: 1 1 100%; text-align: left; max-width: none; }
+    .ind-linha { grid-template-columns: 1fr; gap: 8px; }
+    .ind-lado { text-align: left; }
+    .cabeca { flex-wrap: wrap; }
   }
   @media (max-width: 640px) {
     .lateral { position: relative; width: 100%; }
+    .lateral::after { display: none; }
     .principal { margin-left: 0; }
     .app { flex-direction: column; }
-    .kpis { grid-template-columns: 1fr; }
+    .kpis, .cards { grid-template-columns: 1fr; }
     .rank-linha { grid-template-columns: 1fr; gap: 4px; }
+    .mapa-info { position: static; width: auto; margin-top: 8px; box-shadow: none; border: 1px solid var(--borda); }
   }
 </style>
 </head>
@@ -379,115 +505,179 @@
 <div class="app">
   <aside class="lateral">
     <div class="lateral-marca">
-      <h1>AquaMap</h1>
-      <p>Monitoramento da qualidade da água</p>
+      <svg viewBox="0 0 52 62" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-gota" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+        </defs>
+        <path d="M26 2C36 17 48 29 48 41a22 22 0 0 1-44 0C4 29 16 17 26 2Z" fill="url(#g-gota)"/>
+        <path d="M6 44c7-5 13-5 20 0s13 5 20 0c-1 10-9 16-20 16S7 54 6 44Z" fill="#0d47a1" opacity=".55"/>
+        <path d="M14 38a12 12 0 0 0 7 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+      </svg>
+      <div>
+        <h1>AquaMap</h1>
+        <p>Monitoramento da<br>qualidade da água</p>
+      </div>
     </div>
-    <button type="button" class="nav-btn ativo" data-tela="visao"><span class="ico">🗺️</span>Visão Geral</button>
-    <button type="button" class="nav-btn" data-tela="monitoramento"><span class="ico">📈</span>Monitoramento</button>
-    <button type="button" class="nav-btn" data-tela="cartilha"><span class="ico">📖</span>Cartilha Educacional</button>
-    <button type="button" class="nav-btn" data-tela="sensor"><span class="ico">📡</span>Sensor</button>
-    <div class="lateral-rodape">Atualiza a cada 5 s<br><span id="atualizado">—</span></div>
+    <button type="button" class="nav-btn ativo" data-tela="visao"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3Z"/></svg></span>Visão Geral</button>
+    <button type="button" class="nav-btn" data-tela="monitoramento"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span>Monitoramento</button>
+    <button type="button" class="nav-btn" data-tela="mapa"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2Z"/></svg></span>Mapa de Comunidades</button>
+    <button type="button" class="nav-btn" data-tela="cartilha"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5.5C4.8 4.4 8 4.6 11 6.3V20c-3-1.6-6.2-1.8-9-.8ZM22 5.5c-2.8-1.1-6-.9-9 .8V20c3-1.6 6.2-1.8 9-.8Z"/></svg></span>Cartilha Educacional</button>
+    <button type="button" class="nav-btn" data-tela="sensor"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor" stroke="none"/></svg></span>Sensores</button>
+    <div class="lateral-sep"></div>
+    <div class="lateral-status" id="lateral-status">
+      <strong><i></i><span id="conexao">Conectando...</span></strong>
+      <span>Última atualização:<br><span id="atualizado">—</span></span>
+    </div>
+    <div class="lateral-sep"></div>
+    <button type="button" class="nav-btn" data-tela="config"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></span>Configurações</button>
+    <button type="button" class="nav-btn" data-tela="sobre"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1.2 15h-2.4v-6.5h2.4Zm-1.2-8.2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg></span>Sobre o AquaMap</button>
   </aside>
 
   <main class="principal">
 
     <!-- ================= VISÃO GERAL ================= -->
     <section id="tela-visao" class="tela ativa">
-      <h2 class="titulo-tela">Visão Geral</h2>
-      <p class="subtitulo-tela">Como está a água agora: situação, índice, indicadores, mapa e alertas.</p>
+      <div class="cabeca">
+        <div class="cabeca-titulo">
+          <h2 class="titulo-tela">Visão Geral</h2>
+          <p class="subtitulo-tela">Acompanhe o estado atual da qualidade da água em tempo real.</p>
+        </div>
+        <button type="button" class="pilula-auto" data-ir-tela="config" title="Mudar em Configurações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></svg>
+          <span id="auto-texto">Atualização automática • 5 s</span><i></i>
+        </button>
+      </div>
 
-      <div class="situacao" id="situacao" data-nivel="SEM">
-        <div class="situacao-icone" id="situacao-icone">⏳</div>
-        <div class="situacao-texto">
+      <div class="cards">
+        <div class="card" style="--c:#2b7de0;--tom:#e8f1fd">
+          <svg class="onda" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 85C40 80 60 60 95 66S150 40 200 10" fill="none" stroke="#7fb2f0" stroke-width="2.5"/><path d="M0 85C40 80 60 60 95 66S150 40 200 10V100H0Z" fill="#cfe2fb" opacity=".55"/></svg>
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2Z"/></svg></div>
+          <div class="card-corpo">
+            <div class="card-titulo">Pontos Monitorados</div>
+            <div class="card-valor" id="kpi-pontos">—</div>
+            <div class="card-det" id="kpi-pontos-det">comunidades no mapa</div>
+          </div>
+        </div>
+        <div class="card" style="--c:#24a058;--tom:#e6f5ec">
+          <svg class="onda" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100C60 90 120 70 200 20V100Z" fill="#d3eedd" opacity=".7"/></svg>
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.6 7 8.6 7 12.5a7 7 0 0 1-14 0c0-3.9 3.7-7.9 7-12.5Zm-2.6 11.2a.9.9 0 0 0-1.8.2 4.6 4.6 0 0 0 3.6 4 .9.9 0 0 0 .4-1.8 2.8 2.8 0 0 1-2.2-2.4Z"/></svg></div>
+          <div class="card-corpo">
+            <div class="card-titulo">Água Adequada (BOA)</div>
+            <div class="card-valor" id="kpi-boa">—</div>
+            <div class="card-barra"><i id="kpi-boa-barra" style="width:0"></i></div>
+            <div class="card-det" id="kpi-boa-det">sem coletas ainda</div>
+          </div>
+          <span class="card-selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+        </div>
+        <div class="card" style="--c:#e0453f;--tom:#fde9e8">
+          <svg class="onda" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100C50 95 90 60 140 62S190 40 200 30V100Z" fill="#f8d3d1" opacity=".7"/></svg>
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.9A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3ZM11 9v5h2V9Zm1 6.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg></div>
+          <div class="card-corpo">
+            <div class="card-titulo">Pontos Críticos (RUIM)</div>
+            <div class="card-valor" id="kpi-ruim">—</div>
+            <div class="card-det" id="kpi-ruim-det">sem coletas ainda</div>
+          </div>
+          <span class="card-selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"><path d="M4 12h16M12 4v16"/></svg></span>
+        </div>
+        <div class="card" style="--c:#eba209;--tom:#fdf3dc">
+          <svg class="onda" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 100C110 90 160 60 200 20V100Z" fill="#fbe7b9" opacity=".7"/></svg>
+          <div class="card-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.7A6.5 6.5 0 0 1 18.5 11v4.5l2 2.5v1H3.5v-1l2-2.5V11a6.5 6.5 0 0 1 5-6.3V4A1.5 1.5 0 0 1 12 2.5ZM9.5 20.5h5a2.5 2.5 0 0 1-5 0Z"/></svg></div>
+          <div class="card-corpo">
+            <div class="card-titulo">Alertas Ativos</div>
+            <div class="card-valor" id="kpi-alertas">—</div>
+            <div class="card-det" id="kpi-alertas-det">sem alertas recentes</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="situacao" id="situacao" data-nivel="SEM">
+        <span class="situacao-icone" id="situacao-icone"></span>
+        <span class="situacao-texto">
           <strong id="situacao-titulo">Aguardando a primeira coleta</strong>
-          <span id="situacao-sub">Use a aba Sensor para enviar a primeira coleta.</span>
-        </div>
-        <div class="situacao-aviso">Classificação indicativa, baseada em 3 parâmetros. Não atesta potabilidade.</div>
-      </div>
-
-      <div class="kpis">
-        <div class="kpi" style="--c:var(--lateral-ativo)">
-          <div class="rotulo">Pontos monitorados</div>
-          <div class="valor" id="kpi-pontos">—</div>
-          <div class="detalhe" id="kpi-pontos-det">comunidades no mapa</div>
-        </div>
-        <div class="kpi" style="--c:var(--verde)">
-          <div class="rotulo">Água adequada (BOA)</div>
-          <div class="valor" id="kpi-boa">—</div>
-          <div class="detalhe" id="kpi-boa-det">dos pontos com coleta</div>
-          <div class="mini"><i id="kpi-boa-barra" style="width:0"></i></div>
-        </div>
-        <div class="kpi" style="--c:var(--vermelho)">
-          <div class="rotulo">Pontos críticos (RUIM)</div>
-          <div class="valor" id="kpi-ruim">—</div>
-          <div class="detalhe" id="kpi-ruim-det">dos pontos com coleta</div>
-          <div class="mini"><i id="kpi-ruim-barra" style="width:0"></i></div>
-        </div>
-        <div class="kpi" style="--c:var(--amarelo)">
-          <div class="rotulo">Alertas ativos</div>
-          <div class="valor" id="kpi-alertas">—</div>
-          <div class="detalhe">problemas nas coletas recentes</div>
-        </div>
-      </div>
+          <span id="situacao-sub">Use a aba Sensor para enviar a primeira coleta de dados.</span>
+        </span>
+        <span class="situacao-seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
 
       <div class="grade-foco">
         <div class="painel gauge-caixa">
           <div class="painel-topo">
-            <h3>Índice AquaMap</h3>
-            <span class="dica" id="foco-titulo">—</span>
+            <h3><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>Índice AquaMap</h3>
+            <span class="foco-data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="foco-titulo">—</span></span>
           </div>
-          <svg class="gauge" viewBox="0 0 200 128" role="img" aria-label="Medidor do índice AquaMap de 0 a 10">
+          <svg class="gauge" viewBox="0 0 220 150" role="img" aria-label="Medidor do índice AquaMap de 0 a 10">
             <g id="gauge-base"></g>
-            <g id="agulha" transform="translate(100 110) rotate(0)">
-              <path d="M0,-4.5 L0,4.5 L-68,0 Z" fill="#1a2b33"/>
+            <g id="agulha" transform="translate(110 120) rotate(0)">
+              <path d="M0,-4.2 L0,4.2 L-86,0 Z" fill="#0f2b3a"/>
             </g>
-            <circle cx="100" cy="110" r="8" fill="#1a2b33"/>
-            <circle cx="100" cy="110" r="3" fill="#fff"/>
+            <circle cx="110" cy="120" r="10" fill="#0f2b3a"/>
+            <circle cx="110" cy="120" r="3.5" fill="#fff"/>
           </svg>
-          <div class="gauge-num" id="gauge-num" style="color:var(--cinza)">—<span class="gauge-de"> / 10</span></div>
-          <div style="margin-top:8px"><span class="chip" id="gauge-chip" style="background:var(--cinza)">SEM DADOS</span></div>
-          <div class="gauge-formula" id="gauge-formula">O índice é a média das 3 notas (pH, turbidez e temperatura).</div>
-          <div class="legenda-cores">
-            <span class="chip" style="background:var(--verde)">BOA ≥ 8</span>
-            <span class="chip" style="background:#b88700">REGULAR 5 a 8</span>
-            <span class="chip" style="background:var(--vermelho)">RUIM &lt; 5</span>
-          </div>
-          <div style="margin-top:10px"><button type="button" class="botao-link" id="foco-limpar" hidden>Voltar para a última coleta</button></div>
+          <div class="gauge-num" id="gauge-num">—<span class="gauge-de"> / 10</span></div>
+          <div><button type="button" class="gauge-chip" id="gauge-chip">SEM DADOS</button></div>
+          <div class="gauge-formula" id="gauge-formula" hidden></div>
+          <div><span class="variacao" id="variacao" hidden></span></div>
+          <div style="margin-top:8px"><button type="button" class="botao-link" id="foco-limpar" hidden>Voltar para a última coleta</button></div>
         </div>
 
         <div class="painel">
           <div class="painel-topo">
-            <h3>Indicadores da coleta</h3>
-            <span class="dica">Faixa verde = valores adequados. A bolinha mostra o valor medido.</span>
+            <h3><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 2.5h7v2h-1.2v5.2l5.9 9.4a2 2 0 0 1-1.7 3.1H5.5a2 2 0 0 1-1.7-3.1l5.9-9.4V4.5H8.5Zm3.2 2v5.8L9.5 14h5l-2.3-3.7V4.5Z"/></svg>Indicadores da Coleta</h3>
+            <div class="legenda-status"><span><i style="background:var(--verde)"></i>Adequado</span><span><i style="background:var(--amarelo)"></i>Atenção</span><span><i style="background:var(--vermelho)"></i>Crítico</span></div>
           </div>
           <div id="indicadores"><p class="vazio">Sem coletas ainda.</p></div>
-          <p class="rank-resumo" style="margin:14px 0 0">Cada indicador vira uma <strong>nota de 0 a 10</strong>: quanto mais longe da faixa verde, menor a nota. O <strong>índice</strong> ao lado é a média das três notas.</p>
         </div>
       </div>
 
       <div class="grade-visao">
         <div class="painel">
           <div class="painel-topo">
-            <h3>Mapa das comunidades</h3>
-            <span class="dica">Clique em um ponto para ver o índice dele ao lado.</span>
+            <h3><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2Z"/></svg>Mapa das Comunidades</h3>
+            <button type="button" class="btn-contorno" data-ir-tela="mapa">Ver mapa completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
-          <div id="mapa"></div>
-          <p id="semCoordenadas" class="vazio"></p>
+          <div class="mini-mapa-caixa">
+            <div id="mapa"></div>
+            <div class="mapa-info" id="mapa-info" hidden></div>
+          </div>
         </div>
         <div class="painel">
           <div class="painel-topo">
-            <h3>Alertas e recomendações</h3>
-            <span class="chip aviso" id="alertas-total">0</span>
+            <h3><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.7A6.5 6.5 0 0 1 18.5 11v4.5l2 2.5v1H3.5v-1l2-2.5V11a6.5 6.5 0 0 1 5-6.3V4A1.5 1.5 0 0 1 12 2.5ZM9.5 20.5h5a2.5 2.5 0 0 1-5 0Z"/></svg>Alertas e Recomendações</h3>
+            <button type="button" class="btn-texto" id="alertas-ver">Ver todos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
           <div id="alertas" class="feed"></div>
         </div>
+      </div>
+
+      <dialog class="janela" id="janela-alertas">
+        <div class="painel-topo">
+          <h3>Todos os alertas e recomendações</h3>
+          <button type="button" class="btn-contorno" id="janela-fechar">Fechar</button>
+        </div>
+        <div class="feed" id="alertas-todos"></div>
+      </dialog>
+    </section>
+
+    <!-- ================= MAPA DE COMUNIDADES ================= -->
+    <section id="tela-mapa" class="tela">
+      <div class="cabeca">
+        <div class="cabeca-titulo">
+          <h2 class="titulo-tela">Mapa de Comunidades</h2>
+          <p class="subtitulo-tela">Todos os pontos de coleta. Clique em um ponto para ver o índice e os valores medidos.</p>
+        </div>
+      </div>
+      <div class="painel" style="padding:10px">
+        <div id="mapa-completo"></div>
+        <p id="semCoordenadas" class="vazio" style="margin:8px 6px 2px"></p>
       </div>
     </section>
 
     <!-- ================= MONITORAMENTO ================= -->
     <section id="tela-monitoramento" class="tela">
-      <h2 class="titulo-tela">Monitoramento</h2>
-      <p class="subtitulo-tela">Como a qualidade da água evoluiu ao longo das coletas.</p>
+      <div class="cabeca"><div class="cabeca-titulo">
+        <h2 class="titulo-tela">Monitoramento</h2>
+        <p class="subtitulo-tela">Como a qualidade da água evoluiu ao longo das coletas.</p>
+      </div></div>
 
       <div class="barra-filtro">
         <label>Bairro: <select id="filtroBairro"></select></label>
@@ -566,7 +756,7 @@
     <!-- ================= CARTILHA ================= -->
     <section id="tela-cartilha" class="tela">
       <div class="cart-topo nao-imprimir">
-        <h2 class="titulo-tela">Cartilha Educacional</h2>
+        <div class="cabeca-titulo"><h2 class="titulo-tela">Cartilha Educacional</h2></div>
         <div class="abas">
           <button type="button" data-cartilha="ler" aria-pressed="true">📖 Cartilha</button>
           <button type="button" data-cartilha="risco" aria-pressed="false">🩺 Medir meu risco</button>
@@ -591,8 +781,10 @@
 
     <!-- ================= SENSOR ================= -->
     <section id="tela-sensor" class="tela">
-      <h2 class="titulo-tela">Sensor de coleta</h2>
-      <p class="subtitulo-tela">Envie coletas direto pelo painel, sem abrir o terminal. Cada coleta aparece na Visão Geral e no Monitoramento.</p>
+      <div class="cabeca"><div class="cabeca-titulo">
+        <h2 class="titulo-tela">Sensores</h2>
+        <p class="subtitulo-tela">Envie coletas direto pelo painel, sem abrir o terminal. Cada coleta aparece na Visão Geral e no Monitoramento.</p>
+      </div></div>
 
       <div class="sensor-grade">
         <div class="painel">
@@ -651,16 +843,73 @@
       </div>
     </section>
 
+    <!-- ================= CONFIGURAÇÕES ================= -->
+    <section id="tela-config" class="tela">
+      <div class="cabeca"><div class="cabeca-titulo">
+        <h2 class="titulo-tela">Configurações</h2>
+        <p class="subtitulo-tela">Preferências deste navegador (ficam salvas neste computador).</p>
+      </div></div>
+      <div class="grade-config">
+        <div class="painel">
+          <div class="painel-topo"><h3>Atualização do painel</h3></div>
+          <div class="opcao-linha">
+            <span>Atualização automática<br><span class="dica">busca novas coletas no sistema sozinho</span></span>
+            <label class="chave"><input type="checkbox" id="cfg-auto" checked aria-label="Atualização automática"><span></span></label>
+          </div>
+          <div class="opcao-linha">
+            <span>Intervalo</span>
+            <select id="cfg-intervalo">
+              <option value="5">5 segundos</option>
+              <option value="30">30 segundos</option>
+              <option value="60">1 minuto</option>
+            </select>
+          </div>
+          <div class="opcao-linha">
+            <span>Atualizar agora</span>
+            <button type="button" class="btn-pequeno" id="cfg-agora">Atualizar</button>
+          </div>
+        </div>
+        <div class="painel">
+          <div class="painel-topo"><h3>Dados</h3></div>
+          <p style="margin:0 0 14px;font-size:.9rem;line-height:1.55">As coletas ficam em <code>data/&lt;responsável&gt;/coletas.csv</code> e <code>coletas.xlsx</code>. Para limpar a demonstração, use <strong>Começar do zero</strong> no fim da tela Sensores (os dados vão para <code>data/backup/</code>, nada é apagado).</p>
+          <button type="button" class="btn-pequeno sec" data-ir-tela="sensor">Ir para Sensores</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SOBRE ================= -->
+    <section id="tela-sobre" class="tela">
+      <div class="cabeca"><div class="cabeca-titulo">
+        <h2 class="titulo-tela">Sobre o AquaMap</h2>
+        <p class="subtitulo-tela">Monitoramento da qualidade da água para escolas e comunidades.</p>
+      </div></div>
+      <div class="grade-config sobre">
+        <div class="painel">
+          <div class="painel-topo"><h3>O projeto</h3></div>
+          <p style="margin:0">O AquaMap acompanha e divulga informações sobre a qualidade da água de forma simples e acessível. O objetivo é ajudar na conscientização ambiental e nas decisões preventivas, cuidando dos recursos hídricos e da saúde da população.</p>
+        </div>
+        <div class="painel">
+          <div class="painel-topo"><h3>Como o índice é calculado</h3></div>
+          <ul>
+            <li>Cada indicador (pH, turbidez e temperatura) vira uma <strong>nota de 0 a 10</strong>: quanto mais longe da faixa adequada, menor a nota.</li>
+            <li>O <strong>Índice AquaMap</strong> é a média das três notas: BOA (8 a 10), REGULAR (5 a 8) e RUIM (abaixo de 5).</li>
+            <li>Um indicador fora da faixa limita a classificação a REGULAR; uma nota abaixo de 5 deixa a coleta RUIM.</li>
+            <li>A classificação é indicativa, baseada em 3 parâmetros. <strong>Não atesta potabilidade.</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
   </main>
 </div>
 
 <script>
-  const CORES = { BOA: '#2e9d4f', REGULAR: '#e0a800', RUIM: '#d9534f' };
-  const COR_TEXTO = { BOA: '#2e9d4f', REGULAR: '#a87a00', RUIM: '#d9534f' };
+  const CORES = { BOA: '#24a058', REGULAR: '#eba209', RUIM: '#e0453f' };
+  const COR_TEXTO = { BOA: '#1f8f4d', REGULAR: '#c28400', RUIM: '#e0453f' };
   const FAIXAS = {
-    ph:          { nome: 'pH',          unid: '',    cor: '#6f42c1', min: 4,  max: 10, faixa: [6.5, 8.5], peso: 2,   casas: 2, ideal: 'ideal 6,5 a 8,5' },
-    turbidez:    { nome: 'Turbidez',    unid: 'NTU', cor: '#8b5a2b', min: 0,  max: 50, faixa: [0, 5],     peso: 0.2, casas: 1, ideal: 'ideal até 5 NTU' },
-    temperatura: { nome: 'Temperatura', unid: '°C',  cor: '#e8590c', min: 15, max: 40, faixa: [20, 30],   peso: 0.5, casas: 1, ideal: 'ideal 20 a 30 °C' }
+    ph:          { nome: 'pH',          unid: '',    cor: '#6f42c1', min: 4,  max: 10, faixa: [6.5, 8.5], peso: 2,   casas: 2, ideal: 'Ideal: 6,5 a 8,5' },
+    turbidez:    { nome: 'Turbidez',    unid: 'NTU', cor: '#8b5a2b', min: 0,  max: 50, faixa: [0, 5],     peso: 0.2, casas: 1, ideal: 'Ideal: até 5 NTU' },
+    temperatura: { nome: 'Temperatura', unid: '°C',  cor: '#e8590c', min: 15, max: 40, faixa: [20, 30],   peso: 0.5, casas: 1, ideal: 'Ideal: 20 a 30 °C' }
   };
   const FATORES = {
     'pH acido':        { nome: 'pH ácido',         cor: '#6f42c1', icone: '🧪' },
@@ -706,15 +955,38 @@
     telaAtual = nome;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('ativo', b.dataset.tela === nome));
     document.querySelectorAll('.tela').forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + nome));
-    if (nome === 'visao') setTimeout(() => mapa.invalidateSize(), 80);
+    if (nome === 'visao') setTimeout(() => { mapa.invalidateSize(); centralizarMapas(); }, 80);
+    if (nome === 'mapa') setTimeout(() => { mapaCompleto.invalidateSize(); centralizarMapas(); }, 80);
     if (nome === 'monitoramento') setTimeout(() => [graficoIndice, graficoPh, graficoTurbidez, graficoTemp].forEach(g => g.resize()), 80);
   }
   document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => irParaTela(btn.dataset.tela)));
+  // endereco com #mapa, #monitoramento etc. abre direto na tela
+  window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if ($('tela-' + t)) irParaTela(t); });
+  document.querySelectorAll('[data-ir-tela]').forEach(btn => btn.addEventListener('click', () => irParaTela(btn.dataset.irTela)));
+
+  /* ---------- ícones ---------- */
+  const ICONE = {
+    gota: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.6 7 8.6 7 12.5a7 7 0 0 1-14 0c0-3.9 3.7-7.9 7-12.5Zm-2.6 11.2a.9.9 0 0 0-1.8.2 4.6 4.6 0 0 0 3.6 4 .9.9 0 0 0 .4-1.8 2.8 2.8 0 0 1-2.2-2.4Z"/></svg>',
+    alerta: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.9A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3ZM11 9v5h2V9Zm1 6.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    checkCirculo: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.4 14.2-4.1-4.1 1.4-1.4 2.7 2.7 5.8-5.8 1.4 1.4Z"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1.2 15h-2.4v-6.5h2.4Zm-1.2-8.2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>',
+    sobe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></svg>',
+    desce: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 6 6 4-4 8 8M15 17h6v-6"/></svg>',
+    estavel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16"/></svg>',
+    seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    ph: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c3.3 4.6 7 8.6 7 12.5a7 7 0 0 1-14 0c0-3.9 3.7-7.9 7-12.5Z"/></svg>',
+    turbidez: '<svg viewBox="0 0 24 24" fill="currentColor">' + [[12, 12, 2.6], [12, 5, 1.7], [12, 19, 1.7], [5, 12, 1.7], [19, 12, 1.7], [7, 7, 1.5], [17, 7, 1.5], [7, 17, 1.5], [17, 17, 1.5], [12, 1.6, 1], [12, 22.4, 1], [1.6, 12, 1], [22.4, 12, 1]]
+      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') + '</svg>',
+    temperatura: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14.2V5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0Z"/><circle cx="12" cy="17.5" r="1.8" fill="currentColor"/><path d="M12 15.5V9"/></svg>',
+    folha: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#d6efe0"/><path d="M20 44c0-14 10-24 26-26-1 16-10 26-24 26Z" fill="#7cc79a"/><path d="M20 44 38 26" stroke="#e9f7ef" stroke-width="2.5" stroke-linecap="round"/></svg>'
+  };
 
   /* ---------- medidor (gauge) ---------- */
+  const GX = 110, GY = 120;
   function pontoGauge(v, r) {
     const a = (180 - v * 18) * Math.PI / 180;
-    return [100 + r * Math.cos(a), 110 - r * Math.sin(a)];
+    return [GX + r * Math.cos(a), GY - r * Math.sin(a)];
   }
   function arcoGauge(v1, v2, r) {
     const [x1, y1] = pontoGauge(v1, r), [x2, y2] = pontoGauge(v2, r);
@@ -722,10 +994,10 @@
   }
   (function desenharBaseGauge() {
     const arcos = [[0, 5, CORES.RUIM], [5, 8, CORES.REGULAR], [8, 10, CORES.BOA]]
-      .map(([a, b, c]) => `<path d="${arcoGauge(a, b, 80)}" stroke="${c}" stroke-width="20" fill="none"/>`).join('');
+      .map(([a, b, c]) => `<path d="${arcoGauge(a, b, 86)}" stroke="${c}" stroke-width="26" fill="none"/>`).join('');
     const rotulos = [0, 5, 8, 10].map(v => {
-      const [x, y] = v === 0 || v === 10 ? [100 + (v === 0 ? -80 : 80), 126] : pontoGauge(v, 100);
-      return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#5c6f7a" font-weight="600">${v}</text>`;
+      const [x, y] = v === 0 || v === 10 ? [GX + (v === 0 ? -86 : 86), GY + 24] : pontoGauge(v, 110);
+      return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#0f2b3a" font-weight="500">${v}</text>`;
     }).join('');
     $('gauge-base').innerHTML = arcos + rotulos;
   })();
@@ -737,17 +1009,40 @@
     const passo = t => {
       const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3);
       anguloAgulha = inicio + (alvo - inicio) * e;
-      $('agulha').setAttribute('transform', `translate(100 110) rotate(${anguloAgulha})`);
+      $('agulha').setAttribute('transform', `translate(${GX} ${GY}) rotate(${anguloAgulha})`);
       if (k < 1) quadroAgulha = requestAnimationFrame(passo);
     };
     quadroAgulha = requestAnimationFrame(passo);
   }
 
-  /* ---------- mapa ---------- */
-  const mapa = L.map('mapa', { scrollWheelZoom: true }).setView([-3.10, -60.02], 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+  /* ---------- mapas: o pequeno (Visão Geral, satélite) e o completo (tela Mapa de Comunidades) ---------- */
+  const SATELITE = ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Imagens &copy; Esri', maxZoom: 18 }];
+  const RUAS = ['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }];
+
+  const mapa = L.map('mapa', { scrollWheelZoom: false, zoomSnap: 0.25 }).setView([-3.10, -60.02], 11);
+  mapa.attributionControl.setPrefix(false);
+  L.tileLayer(...SATELITE).addTo(mapa);
   const camadaPontos = L.layerGroup().addTo(mapa);
-  let mapaCentralizado = false;
+
+  const mapaCompleto = L.map('mapa-completo', { scrollWheelZoom: true }).setView([-3.10, -60.02], 11);
+  const camadaRuas = L.tileLayer(...RUAS).addTo(mapaCompleto);
+  L.control.layers({ 'Ruas': camadaRuas, 'Satélite': L.tileLayer(...SATELITE) }, null, { position: 'topright' }).addTo(mapaCompleto);
+  const camadaPontosCompleto = L.layerGroup().addTo(mapaCompleto);
+  const marcadoresCompleto = new Map();   // chave do ponto -> marcador (para abrir o popup em "Ver detalhes")
+  let posicoesMapa = [], mapaCentralizado = false, mapaCompletoCentralizado = false;
+  function centralizarMapas() {
+    if (!posicoesMapa.length) return;
+    if (!mapaCentralizado && telaAtual === 'visao') {
+      // deixa espaco a direita para o cartao do ponto escolhido
+      mapa.invalidateSize();
+      const cartao = $('mapa-info').hidden || window.innerWidth <= 640 ? 20 : 250;
+      mapa.fitBounds(posicoesMapa, { maxZoom: 13, paddingTopLeft: [50, 50], paddingBottomRight: [cartao, 10] });
+      mapaCentralizado = true;
+    }
+    if (!mapaCompletoCentralizado && telaAtual === 'mapa') {
+      mapaCompleto.fitBounds(posicoesMapa, { maxZoom: 13, paddingTopLeft: [40, 60], paddingBottomRight: [40, 20] }); mapaCompletoCentralizado = true;
+    }
+  }
   const legendaMapa = L.control({ position: 'bottomleft' });
   legendaMapa.onAdd = () => {
     const div = L.DomUtil.create('div', 'legenda-mapa');
@@ -756,7 +1051,27 @@
       + `<i class="fixa"></i>Coleta fixa (sem sensor)`;
     return div;
   };
-  legendaMapa.addTo(mapa);
+  legendaMapa.addTo(mapaCompleto);
+
+  // Pino em forma de gota com o simbolo da classificacao. A coleta fixa tem contorno tracejado.
+  function iconePino(cls, sel, fixa, rotulo) {
+    const cor = CORES[cls] || '#8a9aa3';
+    const simbolo = cls === 'BOA'
+      ? `<path d="m12 17.5 3.5 3.5 6.5-7" stroke="${cor}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      : cls === 'RUIM'
+        ? `<path d="M17 9.5 24.5 22h-15Z" fill="${cor}"/><path d="M17 13.5v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="19.8" r="1.1" fill="#fff"/>`
+        : cls === 'REGULAR'
+          ? `<path d="M17 11v7.5" stroke="${cor}" stroke-width="3.4" stroke-linecap="round"/><circle cx="17" cy="22.5" r="1.9" fill="${cor}"/>`
+          : `<text x="17" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="${cor}">?</text>`;
+    const borda = fixa ? 'stroke="#fff" stroke-width="2" stroke-dasharray="3 2.5"' : 'stroke="#fff" stroke-width="2"';
+    const [w, h] = fixa ? [28, 36] : [34, 44];
+    return L.divIcon({
+      className: 'pino-wrap' + (sel ? ' sel' : ''), iconSize: [w, h], iconAnchor: [w / 2, h], popupAnchor: [0, -h + 4],
+      html: (rotulo ? `<span class="pino-rotulo">${rotulo}</span>` : '')
+        + `<svg width="${w}" height="${h}" viewBox="0 0 34 44"><path d="M17 1.5C8.4 1.5 1.5 8.3 1.5 16.8 1.5 28 17 42.5 17 42.5S32.5 28 32.5 16.8C32.5 8.3 25.6 1.5 17 1.5Z" fill="${cor}" ${borda}/>`
+        + `<circle cx="17" cy="17" r="10.5" fill="#fff"/>${simbolo}</svg>`
+    });
+  }
 
   /* ---------- gráficos ---------- */
   const pluginFaixas = {
@@ -830,11 +1145,18 @@
     if (!fixaFoco) return null;
     return (dados.coletasFixas || []).find(f => f.bairro.toLowerCase() === fixaFoco) || null;
   }
+  // "dd/MM/aaaa..." -> "aaaa-MM-dd", para comparar datas
+  function dataOrdenavel(s) { return `${s.slice(6, 10)}-${s.slice(3, 5)}-${s.slice(0, 2)}${s.slice(10)}`; }
 
+  // Coleta mostrada no medidor e nos indicadores: a escolhida no mapa, senao a ultima do sensor.
+  // Sem nenhuma coleta do sensor, mostra a coleta fixa mais recente.
   function coletaFoco() {
     const fixa = coletaFixaFoco();
     if (fixa) return fixa;
-    if (!dados.coletas.length) return null;
+    if (!dados.coletas.length) {
+      const fixas = dados.coletasFixas || [];
+      return fixas.length ? fixas.reduce((a, f) => dataOrdenavel(f.data) > dataOrdenavel(a.data) ? f : a) : null;
+    }
     if (bairroFoco) {
       for (let i = dados.coletas.length - 1; i >= 0; i--) {
         if (dados.coletas[i].bairro.toLowerCase() === bairroFoco) return dados.coletas[i];
@@ -842,62 +1164,93 @@
     }
     return dados.coletas[dados.coletas.length - 1];
   }
+  function ehFixa(c) { return !!c && (dados.coletasFixas || []).includes(c); }
 
+  let acaoSituacao = 'sensor';
   function desenharSituacao() {
     const comDado = dados.comunidades.filter(c => c.classificacao);
     const total = comDado.length;
     const conta = n => comDado.filter(c => c.classificacao === n).length;
     const boa = conta('BOA'), reg = conta('REGULAR'), ruim = conta('RUIM');
     const pct = n => total ? Math.round(n / total * 100) : null;
+    const nota = ' Classificação indicativa: não atesta potabilidade.';
 
-    let nivel = 'SEM', icone = '⏳', titulo = 'Aguardando a primeira coleta', sub = 'Use a aba Sensor para enviar a primeira coleta.';
+    let nivel = 'SEM', icone = ICONE.gota, cor = '#2b8fd6', titulo = 'Aguardando a primeira coleta',
+      sub = 'Use a aba Sensor para enviar a primeira coleta de dados.';
+    acaoSituacao = 'sensor';
     if (ruim > 0) {
-      nivel = 'RUIM'; icone = '🚨'; titulo = ruim === 1 ? 'Alerta: há 1 ponto crítico' : `Alerta: há ${ruim} pontos críticos`;
-      sub = 'Veja as recomendações ao lado e repita a coleta para confirmar.';
+      nivel = 'RUIM'; icone = ICONE.alerta; cor = CORES.RUIM; acaoSituacao = 'alertas';
+      titulo = ruim === 1 ? 'Alerta: há 1 ponto crítico' : `Alerta: há ${ruim} pontos críticos`;
+      sub = 'Veja as recomendações e repita a coleta para confirmar.' + nota;
     } else if (reg > 0) {
-      nivel = 'REGULAR'; icone = '⚠️'; titulo = 'Atenção: há pontos em nível REGULAR';
-      sub = `${reg} de ${total} ponto(s) pedem acompanhamento. Confira os alertas.`;
+      nivel = 'REGULAR'; icone = ICONE.alerta; cor = CORES.REGULAR; acaoSituacao = 'alertas';
+      titulo = 'Atenção: há pontos em nível REGULAR';
+      sub = `${reg} de ${total} ponto(s) pedem acompanhamento. Confira os alertas.` + nota;
     } else if (boa > 0) {
-      nivel = 'BOA'; icone = '💧'; titulo = 'Água adequada nos pontos monitorados';
-      sub = `Todos os ${total} ponto(s) com coleta estão classificados como BOA.`;
+      nivel = 'BOA'; icone = ICONE.checkCirculo; cor = CORES.BOA; acaoSituacao = 'monitoramento';
+      titulo = 'Água adequada nos pontos monitorados';
+      sub = `Todos os ${total} ponto(s) com coleta estão classificados como BOA.` + nota;
     }
     const banner = $('situacao');
     banner.dataset.nivel = nivel;
-    $('situacao-icone').textContent = icone;
+    banner.style.setProperty('--c', cor);
+    $('situacao-icone').innerHTML = icone;
     $('situacao-titulo').textContent = titulo;
     $('situacao-sub').textContent = sub;
 
-    $('kpi-pontos').textContent = dados.comunidades.length;
-    $('kpi-pontos-det').textContent = total === dados.comunidades.length ? 'todos com coleta' : `${total} com coleta, ${dados.comunidades.length - total} sem`;
+    const n = dados.comunidades.length;
+    $('kpi-pontos').textContent = n;
+    $('kpi-pontos-det').textContent = total === n ? 'Todos com coleta' : `${total} com coleta, ${n - total} sem`;
     $('kpi-boa').textContent = total ? pct(boa) + '%' : '—';
-    $('kpi-boa-det').textContent = total ? `${boa} de ${total} ponto(s)` : 'sem coletas ainda';
+    $('kpi-boa-det').textContent = total ? `${boa} de ${total} ponto(s) com coleta` : 'Sem coletas ainda';
     $('kpi-boa-barra').style.width = (total ? pct(boa) : 0) + '%';
-    $('kpi-ruim').textContent = total ? pct(ruim) + '%' : '—';
-    $('kpi-ruim-det').textContent = total ? `${ruim} de ${total} ponto(s)` : 'sem coletas ainda';
-    $('kpi-ruim-barra').style.width = (total ? pct(ruim) : 0) + '%';
+    $('kpi-ruim').textContent = ruim;
+    $('kpi-ruim-det').textContent = total ? `${pct(ruim)}% dos pontos com coleta` : 'Sem coletas ainda';
     $('kpi-alertas').textContent = dados.alertas.length;
+    $('kpi-alertas-det').textContent = dados.alertas.length ? 'Problemas nas coletas recentes' : 'Sem alertas recentes';
   }
+  $('situacao').addEventListener('click', () => acaoSituacao === 'alertas' ? abrirAlertas() : irParaTela(acaoSituacao));
+
+  // Adequado = dentro da faixa. Fora dela: Crítico se a nota cai abaixo de 5 (a coleta vira RUIM)
+  // ou se for o pH (água ácida ou alcalina pede não consumir sem tratamento); senão, Atenção.
+  const STATUS = {
+    ok:      { cor: 'var(--verde)',    texto: '#1f8f4d', fundo: 'var(--verde-bg)',    icone: ICONE.checkCirculo },
+    atencao: { cor: 'var(--amarelo)',  texto: '#c28400', fundo: 'var(--amarelo-bg)',  icone: ICONE.alerta },
+    critico: { cor: 'var(--vermelho)', texto: '#d63a34', fundo: 'var(--vermelho-bg)', icone: ICONE.alerta }
+  };
+  function nivelIndicador(k, x) {
+    if (!foraDaFaixa(k, x)) return 'ok';
+    return nota(k, x) < 5 || k === 'ph' ? 'critico' : 'atencao';
+  }
+  const ICONE_IND = {
+    ph:          { svg: ICONE.ph,          cor: '#2b7de0', fundo: '#e7f0fc' },
+    turbidez:    { svg: ICONE.turbidez,    cor: '#eba209', fundo: '#fdf3dc' },
+    temperatura: { svg: ICONE.temperatura, cor: '#e0453f', fundo: 'transparent' }
+  };
 
   function linhaIndicador(k, x) {
-    const f = FAIXAS[k];
+    const f = FAIXAS[k], ic = ICONE_IND[k];
     const pos = v => (limitar(v, f.min, f.max) - f.min) / (f.max - f.min) * 100;
     const z0 = pos(f.faixa[0]), z1 = pos(f.faixa[1]), m = pos(x);
-    const fora = foraDaFaixa(k, x), n = nota(k, x);
+    const st = STATUS[nivelIndicador(k, x)], n = nota(k, x);
     return `<div class="ind-linha">
-        <div>
-          <div class="ind-nome"><i style="background:${f.cor}"></i>${f.nome}</div>
-          <div class="ind-valor" style="color:${fora ? 'var(--vermelho)' : 'var(--verde)'}">${fmt(x, f.casas)}<small>${f.unid}</small></div>
+        <div class="ind-esq">
+          <span class="ind-ico" style="--icocor:${ic.cor};--icobg:${ic.fundo}">${ic.svg}</span>
+          <div>
+            <div class="ind-nome">${f.nome}</div>
+            <div class="ind-valor" style="color:${st.texto}">${fmt(x, f.casas)}${f.unid ? `<small>${f.unid}</small>` : ''}</div>
+          </div>
         </div>
         <div>
           <div class="trilho">
             <div class="zona" style="left:${z0}%;width:${z1 - z0}%"></div>
-            <div class="marca" style="left:${m}%;background:${f.cor}"></div>
+            <div class="marca" style="left:${m}%;background:${st.cor}"></div>
           </div>
           <div class="escala"><span>${f.min}</span><span class="ideal">${f.ideal}</span><span>${f.max}</span></div>
         </div>
         <div class="ind-lado">
-          <span class="chip ${fora ? 'ruim' : 'ok'}">${statusTexto(k, x)}</span>
-          <div class="ind-nota">Nota <b style="color:${COR_TEXTO[classificar(n)]}">${fmt(n, 1)}</b> de 10</div>
+          <span class="ind-status" style="background:${st.fundo};color:${st.texto}">${st.icone}${statusTexto(k, x)}</span>
+          <div class="ind-nota">Nota: <b>${fmt(n, 1)} de 10</b></div>
         </div>
       </div>`;
   }
@@ -906,98 +1259,157 @@
   function motivoRebaixada(c) {
     if (c.classificacao === classificar(c.indice)) return '';
     const culpados = Object.keys(FAIXAS).filter(k => c.classificacao === 'RUIM' ? nota(k, c[k]) < 5 : foraDaFaixa(k, c[k]));
-    return culpados.length ? `<br>Classificação limitada a <strong>${c.classificacao}</strong> por: ${culpados.map(k => FAIXAS[k].nome).join(', ')}` : '';
+    return culpados.length ? ` Classificação limitada a ${c.classificacao} por: ${culpados.map(k => FAIXAS[k].nome).join(', ')}.` : '';
+  }
+
+  // Coleta anterior do mesmo ponto (mesmo bairro), para a variacao do indice.
+  function coletaAnterior(c) {
+    const i = dados.coletas.indexOf(c);
+    for (let j = i - 1; j >= 0; j--) if (dados.coletas[j].bairro.toLowerCase() === c.bairro.toLowerCase()) return dados.coletas[j];
+    return null;
   }
 
   function desenharFoco() {
     const c = coletaFoco();
     $('foco-limpar').hidden = !bairroFoco && !coletaFixaFoco();
+    const chip = $('gauge-chip'), formula = $('gauge-formula'), variacao = $('variacao');
     if (!c) {
       $('foco-titulo').textContent = 'sem coletas';
       $('indicadores').innerHTML = '<p class="vazio">Sem coletas ainda. Envie a primeira coleta na aba Sensor para ver os indicadores.</p>';
       $('gauge-num').innerHTML = '—<span class="gauge-de"> / 10</span>';
-      $('gauge-num').style.color = 'var(--cinza)';
-      $('gauge-chip').textContent = 'SEM DADOS';
-      $('gauge-chip').style.background = 'var(--cinza)';
-      $('gauge-formula').textContent = 'O índice é a média das 3 notas (pH, turbidez e temperatura).';
+      chip.textContent = 'SEM DADOS';
+      chip.style.background = 'var(--cinza)';
+      chip.title = '';
+      formula.textContent = 'O índice é a média das 3 notas (pH, turbidez e temperatura).';
+      variacao.hidden = true;
       moverAgulha(0);
+      desenharInfoMapa(null);
       return;
     }
-    const cls = c.classificacao;
-    $('foco-titulo').textContent = `${nomeBairro(c.bairro)} · ${dataCurta(c.data)}` + (coletaFixaFoco() ? ' · coleta fixa (sem sensor)' : '');
+    const cls = c.classificacao, fixa = ehFixa(c);
+    $('foco-titulo').textContent = `${nomeBairro(c.bairro)} • ${dataCurta(c.data)}` + (fixa ? ' • coleta fixa' : '');
     $('indicadores').innerHTML = ['ph', 'turbidez', 'temperatura'].map(k => linhaIndicador(k, c[k])).join('');
     const notas = ['ph', 'turbidez', 'temperatura'].map(k => nota(k, c[k]));
     $('gauge-num').innerHTML = `${fmt(c.indice)}<span class="gauge-de"> / 10</span>`;
-    $('gauge-num').style.color = COR_TEXTO[cls];
-    $('gauge-chip').textContent = cls;
-    $('gauge-chip').style.background = CORES[cls];
-    $('gauge-formula').innerHTML = `Média das 3 notas: (${notas.map(n => fmt(n)).join(' + ')}) ÷ 3` + motivoRebaixada(c);
+    chip.innerHTML = `${cls}${ICONE.info}`;
+    chip.style.background = CORES[cls];
+    formula.textContent = `Média das 3 notas: (${notas.map(n => fmt(n)).join(' + ')}) ÷ 3.` + motivoRebaixada(c);
+    chip.title = formula.textContent + ' Clique para mostrar ou esconder.';
+
+    const ant = fixa ? null : coletaAnterior(c);
+    variacao.hidden = !ant;
+    if (ant) {
+      const d = c.indice - ant.indice, estavel = Math.abs(d) < 0.005;
+      const cor = estavel ? 'var(--texto-suave)' : d > 0 ? 'var(--verde)' : 'var(--vermelho)';
+      variacao.innerHTML = `<span style="color:${cor};display:inline-flex">${estavel ? ICONE.estavel : d > 0 ? ICONE.sobe : ICONE.desce}</span>`
+        + `<b style="color:${cor}">${estavel ? '0,00' : (d > 0 ? '+' : '−') + fmt(Math.abs(d))}</b> em relação à última coleta`;
+    }
     moverAgulha(c.indice);
+    desenharInfoMapa(c);
+  }
+  $('gauge-chip').addEventListener('click', () => { const f = $('gauge-formula'); f.hidden = !f.hidden; });
+
+  const NOME_CLASSE = { BOA: 'Boa', REGULAR: 'Regular', RUIM: 'Ruim' };
+  let infoMapa = null;   // chave do ponto mostrado no cartao do mapa pequeno
+  function chavePonto(bairro, fixa) { return (fixa ? 'fixa|' : 'ponto|') + bairro.toLowerCase(); }
+
+  function desenharInfoMapa(c) {
+    const caixa = $('mapa-info');
+    const fixa = ehFixa(c);
+    // so mostra o cartao se o ponto estiver no mapa
+    const temPosicao = c && (fixa || dados.comunidades.some(p => p.latitude !== null && p.bairro.toLowerCase() === c.bairro.toLowerCase()));
+    caixa.hidden = !temPosicao;
+    if (!temPosicao) { infoMapa = null; return; }
+    infoMapa = chavePonto(c.bairro, fixa);
+    const cls = c.classificacao;
+    caixa.innerHTML = `<strong>${esc(nomeBairro(c.bairro))}</strong>
+      <span><i style="background:${CORES[cls]}"></i>Qualidade: ${NOME_CLASSE[cls] || cls}</span>
+      ${fixa ? '<div class="dica" style="margin-top:3px">Coleta fixa (sem sensor)</div>' : ''}
+      <div><button type="button" class="btn-texto" id="mapa-detalhes">Ver detalhes ${ICONE.seta}</button></div>`;
+    $('mapa-detalhes').addEventListener('click', verDetalhesNoMapa);
+  }
+  function verDetalhesNoMapa() {
+    const chave = infoMapa;
+    irParaTela('mapa');
+    setTimeout(() => {
+      const m = marcadoresCompleto.get(chave);
+      if (!m) return;
+      mapaCompleto.setView(m.getLatLng(), Math.max(mapaCompleto.getZoom(), 13));
+      m.openPopup();
+    }, 150);
   }
 
-  function desenharMapa() {
+  function escolherPonto(bairro, fixa) {
+    if (fixa) { fixaFoco = bairro.toLowerCase(); bairroFoco = null; }
+    else { bairroFoco = bairro.toLowerCase(); fixaFoco = null; }
+    desenharFoco();
+    desenharMapa(true);   // o mapa completo nao e redesenhado: isso fecharia o popup aberto
+  }
+
+  // soPequeno = redesenha so o mapa da Visao Geral (para marcar o ponto escolhido)
+  function desenharMapa(soPequeno = false) {
     camadaPontos.clearLayers();
+    if (!soPequeno) { camadaPontosCompleto.clearLayers(); marcadoresCompleto.clear(); }
     const semCoordenadas = [], posicoes = [];
-    const fixaSel = coletaFixaFoco() ? fixaFoco : null;
-    const foco = fixaSel ? null : coletaFoco();
-    const bairroSel = foco ? foco.bairro.toLowerCase() : null;
+    const foco = coletaFoco();
+    const selFixa = ehFixa(foco), selBairro = foco ? foco.bairro.toLowerCase() : null;
+    const adicionar = (lat, lng, cls, fixa, bairro, popup, clicavel) => {
+      const sel = selBairro === bairro.toLowerCase() && selFixa === fixa;
+      const pequeno = L.marker([lat, lng], { icon: iconePino(cls, sel, fixa), title: nomeBairro(bairro), zIndexOffset: sel ? 500 : 0 }).addTo(camadaPontos);
+      if (clicavel) pequeno.on('click', () => escolherPonto(bairro, fixa));
+      if (!soPequeno) {
+        const grande = L.marker([lat, lng], { icon: iconePino(cls, false, fixa), title: nomeBairro(bairro) }).bindPopup(popup).addTo(camadaPontosCompleto);
+        if (clicavel) grande.on('click', () => escolherPonto(bairro, fixa));
+        marcadoresCompleto.set(chavePonto(bairro, fixa), grande);
+      }
+      posicoes.push([lat, lng]);
+    };
     dados.comunidades.forEach(c => {
-      if (c.latitude === null) { semCoordenadas.push(c.bairro); return; }
+      if (c.latitude === null) { semCoordenadas.push(nomeBairro(c.bairro)); return; }
       const cls = c.classificacao;
-      const cor = CORES[cls] || '#8a9aa3';
-      const sel = bairroSel && c.bairro.toLowerCase() === bairroSel;
-      const icone = L.divIcon({
-        className: 'pino-wrap', iconSize: [44, 44], iconAnchor: [22, 22],
-        html: `<div class="pino ${cls || ''} ${sel ? 'sel' : ''}" style="background:${cor}">${c.indice === null ? '?' : fmt(c.indice, 1)}</div>`
-      });
       const texto = c.indice === null
         ? `<b>${esc(nomeBairro(c.bairro))}</b><br>Sem coletas`
         : `<b>${esc(nomeBairro(c.bairro))}</b><br>Índice ${fmt(c.indice)} — <b style="color:${COR_TEXTO[cls]}">${cls}</b><br>${esc(c.data)}`;
-      L.marker([c.latitude, c.longitude], { icon: icone }).bindPopup(texto).addTo(camadaPontos)
-        .on('click', () => { if (c.indice !== null) { bairroFoco = c.bairro.toLowerCase(); fixaFoco = null; desenharFoco(); } });
-      posicoes.push([c.latitude, c.longitude]);
+      adicionar(c.latitude, c.longitude, cls, false, c.bairro, texto, c.indice !== null);
     });
     // Coletas fixas: pontos simulados de data/coletas_fixas.csv, independentes do sensor.
     (dados.coletasFixas || []).forEach(f => {
       const cls = f.classificacao;
-      const sel = fixaSel && f.bairro.toLowerCase() === fixaSel;
-      const icone = L.divIcon({
-        className: 'pino-wrap', iconSize: [34, 34], iconAnchor: [17, 17],
-        html: `<div class="pino fixa ${sel ? 'sel' : ''}" style="background:${CORES[cls] || '#8a9aa3'}">${fmt(f.indice, 1)}</div>`
-      });
       const texto = `<b>${esc(nomeBairro(f.bairro))}</b> <small>(coleta fixa, sem sensor)</small><br>`
         + `Índice ${fmt(f.indice)} — <b style="color:${COR_TEXTO[cls]}">${cls}</b><br>`
         + `pH ${fmt(f.ph, 1)} · Turbidez ${fmt(f.turbidez, 1)} NTU · ${fmt(f.temperatura, 1)} °C<br>${esc(f.data)}`;
-      L.marker([f.latitude, f.longitude], { icon: icone }).bindPopup(texto).addTo(camadaPontos)
-        .on('click', () => { fixaFoco = f.bairro.toLowerCase(); bairroFoco = null; desenharFoco(); });
-      posicoes.push([f.latitude, f.longitude]);
+      adicionar(f.latitude, f.longitude, cls, true, f.bairro, texto, true);
     });
-    if (!mapaCentralizado && posicoes.length > 0) {
-      mapa.fitBounds(posicoes, { maxZoom: 13, padding: [40, 40] });
-      mapaCentralizado = true;
-    }
+    posicoesMapa = posicoes;
+    centralizarMapas();
     $('semCoordenadas').textContent = semCoordenadas.length
       ? 'Sem coordenadas em data/comunidades.csv: ' + semCoordenadas.join(', ') : '';
   }
 
-  function desenharAlertas() {
-    const caixa = $('alertas');
-    $('alertas-total').textContent = dados.alertas.length;
-    if (dados.alertas.length === 0) {
-      caixa.innerHTML = '<p class="vazio">✅ Nenhum alerta no momento.</p>';
-      return;
-    }
-    caixa.innerHTML = dados.alertas.map(a => {
-      const f = FATORES[a.problema] || { nome: a.problema, cor: '#5c6f7a', icone: '⚠️' };
-      return `<div class="alerta" style="--c:${f.cor}">
-          <div class="alerta-icone">${f.icone}</div>
-          <div>
-            <div class="alerta-topo"><span class="chip" style="background:${f.cor}">${esc(f.nome)}</span><strong>${esc(nomeBairro(a.bairro))}</strong><small>${esc(dataCurta(a.data))}</small></div>
-            <p><b>O que fazer:</b> ${esc(a.recomendacao)}</p>
-          </div>
-        </div>`;
-    }).join('');
+  function cartaoAlerta(a) {
+    const f = FATORES[a.problema] || { nome: a.problema, cor: '#5c6f7a', icone: '⚠️' };
+    return `<div class="alerta" style="--c:${f.cor}">
+        <div class="alerta-icone">${f.icone}</div>
+        <div style="flex:1;min-width:0">
+          <div class="alerta-topo"><span class="chip" style="background:${f.cor}">${esc(f.nome)}</span><strong>${esc(nomeBairro(a.bairro))}</strong><small>${esc(dataCurta(a.data))}</small></div>
+          <p><b>O que fazer:</b> ${esc(a.recomendacao)}</p>
+        </div>
+      </div>`;
   }
+  const TRANQUILO = `<div class="tranquilo"><i>${ICONE.check}</i><div><strong>Tudo tranquilo por aqui!</strong>`
+    + `<span>Nenhuma ocorrência identificada nas últimas coletas.</span></div><span class="folha">${ICONE.folha}</span></div>`;
+
+  function desenharAlertas() {
+    const lista = dados.alertas;
+    $('alertas-todos').innerHTML = lista.length ? lista.map(cartaoAlerta).join('') : TRANQUILO;
+    if (!lista.length) { $('alertas').innerHTML = TRANQUILO; return; }
+    $('alertas').innerHTML = lista.slice(0, 2).map(cartaoAlerta).join('')
+      + (lista.length > 2 ? `<div class="alertas-mais">e mais ${lista.length - 2} alerta(s). Clique em "Ver todos".</div>` : '');
+  }
+  function abrirAlertas() { $('janela-alertas').showModal(); }
+  $('alertas-ver').addEventListener('click', abrirAlertas);
+  $('janela-fechar').addEventListener('click', () => $('janela-alertas').close());
+  $('janela-alertas').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
   $('foco-limpar').addEventListener('click', () => { bairroFoco = null; fixaFoco = null; desenharFoco(); desenharMapa(); });
 
@@ -1679,14 +2091,38 @@
         desenharCartilha();
         desenharSensor();
       }
-      $('atualizado').textContent = new Date().toLocaleTimeString();
+      const agora = new Date();
+      $('atualizado').textContent = agora.toLocaleDateString('pt-BR') + ' • ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      $('conexao').textContent = 'Conectado';
+      $('lateral-status').classList.remove('off');
     } catch {
-      $('atualizado').textContent = 'Sem conexão';
+      $('conexao').textContent = 'Sem conexão';
+      $('lateral-status').classList.add('off');
     }
   }
 
+  /* ---------- configurações: atualização automática (salva neste navegador) ---------- */
+  let relogio = null;
+  function lerPreferencia(chave, padrao) { try { return localStorage.getItem(chave) ?? padrao; } catch { return padrao; } }
+  function salvarPreferencia(chave, valor) { try { localStorage.setItem(chave, valor); } catch { /* navegador sem armazenamento */ } }
+  function aplicarAtualizacao() {
+    const ligada = $('cfg-auto').checked, seg = Number($('cfg-intervalo').value);
+    clearInterval(relogio);
+    if (ligada) relogio = setInterval(atualizar, seg * 1000);
+    $('cfg-intervalo').disabled = !ligada;
+    $('auto-texto').textContent = ligada ? `Atualização automática • ${seg >= 60 ? seg / 60 + ' min' : seg + ' s'}` : 'Atualização automática desligada';
+    document.querySelector('.pilula-auto').classList.toggle('parada', !ligada);
+  }
+  $('cfg-auto').checked = lerPreferencia('aquamap.auto', 'sim') === 'sim';
+  $('cfg-intervalo').value = ['5', '30', '60'].includes(lerPreferencia('aquamap.intervalo', '5')) ? lerPreferencia('aquamap.intervalo', '5') : '5';
+  $('cfg-auto').addEventListener('change', () => { salvarPreferencia('aquamap.auto', $('cfg-auto').checked ? 'sim' : 'nao'); aplicarAtualizacao(); });
+  $('cfg-intervalo').addEventListener('change', () => { salvarPreferencia('aquamap.intervalo', $('cfg-intervalo').value); aplicarAtualizacao(); });
+  $('cfg-agora').addEventListener('click', atualizar);
+
   atualizar();
-  setInterval(atualizar, 5000);
+  aplicarAtualizacao();
+  if (location.hash && $('tela-' + location.hash.slice(1))) irParaTela(location.hash.slice(1));
+  window.addEventListener('load', () => { mapaCentralizado = false; centralizarMapas(); });
 </script>
 </body>
 </html>
