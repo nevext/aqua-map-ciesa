@@ -143,6 +143,9 @@
   }
   .pino.sel { box-shadow: 0 0 0 4px rgba(11,61,71,.55), 0 2px 8px rgba(0,0,0,.4); }
   .pino.RUIM { animation: pulsar 1.6s infinite; }
+  /* coleta fixa (simulada, sem sensor): quadrado com borda tracejada e menor */
+  .pino.fixa { width: 34px; height: 34px; border-radius: 8px; border: 2px dashed #fff; font-size: .8rem; opacity: .9; animation: none; }
+  .legenda-mapa i.fixa { border-radius: 3px; border: 1px dashed #5c6f7a; background: #fff; }
   @keyframes pulsar { 0% { box-shadow: 0 0 0 0 rgba(217,83,79,.6), 0 2px 8px rgba(0,0,0,.4); } 70% { box-shadow: 0 0 0 16px rgba(217,83,79,0), 0 2px 8px rgba(0,0,0,.4); } 100% { box-shadow: 0 0 0 0 rgba(217,83,79,0), 0 2px 8px rgba(0,0,0,.4); } }
   .leaflet-div-icon.pino-wrap { background: none; border: none; }
   .legenda-mapa { background: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.3); font-size: .78rem; line-height: 1.9; }
@@ -671,6 +674,7 @@
   let ultimoJson = '';
   let telaAtual = 'visao';
   let bairroFoco = null;     // bairro escolhido no mapa (null = ultima coleta geral)
+  let fixaFoco = null;       // coleta fixa (sem sensor) escolhida no mapa, pelo bairro
   let vista = [];            // coletas do filtro atual (usadas nos tooltips)
 
   /* ---------- utilidades ---------- */
@@ -748,7 +752,8 @@
   legendaMapa.onAdd = () => {
     const div = L.DomUtil.create('div', 'legenda-mapa');
     div.innerHTML = `<i style="background:${CORES.BOA}"></i>BOA (≥ 8)<br><i style="background:${CORES.REGULAR}"></i>REGULAR (5 a 8)<br>`
-      + `<i style="background:${CORES.RUIM}"></i>RUIM (&lt; 5)<br><i style="background:#8a9aa3"></i>Sem coleta`;
+      + `<i style="background:${CORES.RUIM}"></i>RUIM (&lt; 5)<br><i style="background:#8a9aa3"></i>Sem coleta<br>`
+      + `<i class="fixa"></i>Coleta fixa (sem sensor)`;
     return div;
   };
   legendaMapa.addTo(mapa);
@@ -821,7 +826,14 @@
   });
 
   /* ---------- Visão Geral ---------- */
+  function coletaFixaFoco() {
+    if (!fixaFoco) return null;
+    return (dados.coletasFixas || []).find(f => f.bairro.toLowerCase() === fixaFoco) || null;
+  }
+
   function coletaFoco() {
+    const fixa = coletaFixaFoco();
+    if (fixa) return fixa;
     if (!dados.coletas.length) return null;
     if (bairroFoco) {
       for (let i = dados.coletas.length - 1; i >= 0; i--) {
@@ -899,7 +911,7 @@
 
   function desenharFoco() {
     const c = coletaFoco();
-    $('foco-limpar').hidden = !bairroFoco;
+    $('foco-limpar').hidden = !bairroFoco && !coletaFixaFoco();
     if (!c) {
       $('foco-titulo').textContent = 'sem coletas';
       $('indicadores').innerHTML = '<p class="vazio">Sem coletas ainda. Envie a primeira coleta na aba Sensor para ver os indicadores.</p>';
@@ -912,7 +924,7 @@
       return;
     }
     const cls = c.classificacao;
-    $('foco-titulo').textContent = `${nomeBairro(c.bairro)} · ${dataCurta(c.data)}`;
+    $('foco-titulo').textContent = `${nomeBairro(c.bairro)} · ${dataCurta(c.data)}` + (coletaFixaFoco() ? ' · coleta fixa (sem sensor)' : '');
     $('indicadores').innerHTML = ['ph', 'turbidez', 'temperatura'].map(k => linhaIndicador(k, c[k])).join('');
     const notas = ['ph', 'turbidez', 'temperatura'].map(k => nota(k, c[k]));
     $('gauge-num').innerHTML = `${fmt(c.indice)}<span class="gauge-de"> / 10</span>`;
@@ -926,7 +938,8 @@
   function desenharMapa() {
     camadaPontos.clearLayers();
     const semCoordenadas = [], posicoes = [];
-    const foco = coletaFoco();
+    const fixaSel = coletaFixaFoco() ? fixaFoco : null;
+    const foco = fixaSel ? null : coletaFoco();
     const bairroSel = foco ? foco.bairro.toLowerCase() : null;
     dados.comunidades.forEach(c => {
       if (c.latitude === null) { semCoordenadas.push(c.bairro); return; }
@@ -941,8 +954,23 @@
         ? `<b>${esc(nomeBairro(c.bairro))}</b><br>Sem coletas`
         : `<b>${esc(nomeBairro(c.bairro))}</b><br>Índice ${fmt(c.indice)} — <b style="color:${COR_TEXTO[cls]}">${cls}</b><br>${esc(c.data)}`;
       L.marker([c.latitude, c.longitude], { icon: icone }).bindPopup(texto).addTo(camadaPontos)
-        .on('click', () => { if (c.indice !== null) { bairroFoco = c.bairro.toLowerCase(); desenharFoco(); } });
+        .on('click', () => { if (c.indice !== null) { bairroFoco = c.bairro.toLowerCase(); fixaFoco = null; desenharFoco(); } });
       posicoes.push([c.latitude, c.longitude]);
+    });
+    // Coletas fixas: pontos simulados de data/coletas_fixas.csv, independentes do sensor.
+    (dados.coletasFixas || []).forEach(f => {
+      const cls = f.classificacao;
+      const sel = fixaSel && f.bairro.toLowerCase() === fixaSel;
+      const icone = L.divIcon({
+        className: 'pino-wrap', iconSize: [34, 34], iconAnchor: [17, 17],
+        html: `<div class="pino fixa ${sel ? 'sel' : ''}" style="background:${CORES[cls] || '#8a9aa3'}">${fmt(f.indice, 1)}</div>`
+      });
+      const texto = `<b>${esc(nomeBairro(f.bairro))}</b> <small>(coleta fixa, sem sensor)</small><br>`
+        + `Índice ${fmt(f.indice)} — <b style="color:${COR_TEXTO[cls]}">${cls}</b><br>`
+        + `pH ${fmt(f.ph, 1)} · Turbidez ${fmt(f.turbidez, 1)} NTU · ${fmt(f.temperatura, 1)} °C<br>${esc(f.data)}`;
+      L.marker([f.latitude, f.longitude], { icon: icone }).bindPopup(texto).addTo(camadaPontos)
+        .on('click', () => { fixaFoco = f.bairro.toLowerCase(); bairroFoco = null; desenharFoco(); });
+      posicoes.push([f.latitude, f.longitude]);
     });
     if (!mapaCentralizado && posicoes.length > 0) {
       mapa.fitBounds(posicoes, { maxZoom: 13, padding: [40, 40] });
@@ -971,7 +999,7 @@
     }).join('');
   }
 
-  $('foco-limpar').addEventListener('click', () => { bairroFoco = null; desenharFoco(); desenharMapa(); });
+  $('foco-limpar').addEventListener('click', () => { bairroFoco = null; fixaFoco = null; desenharFoco(); desenharMapa(); });
 
   /* ---------- Monitoramento ---------- */
   // Os filtros guardam o valor em minusculas (assim "Maria" e "maria" contam como a mesma pessoa).

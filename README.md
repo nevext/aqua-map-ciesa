@@ -135,6 +135,12 @@ bairro;latitude;longitude
 taruma;-3.0150;-60.0800
 ```
 
+O mapa também mostra **coletas fixas** (quadradinhos tracejados), simuladas e independentes do sensor, lidas de `data/coletas_fixas.csv`. O índice e a cor usam a mesma regra das coletas do sensor, mas elas não entram no histórico, nos gráficos, nos alertas nem nos indicadores da Visão Geral, e "começar do zero" não mexe nelas:
+```
+bairro;latitude;longitude;data;pH;turbidez_NTU;temperatura_C
+centro;-3.1316;-60.0233;2026-11-04;7.1;1.8;27.5
+```
+
 # Limitações e próximos passos
 
 ## Não há sensor físico ainda (os valores são aleatórios, não dá para digitar valores) e o app android é uma etapa pós entrega em teoria

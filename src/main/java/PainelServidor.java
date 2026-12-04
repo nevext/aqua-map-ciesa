@@ -37,6 +37,9 @@ public class PainelServidor {
     }
     private static final Path ARQUIVO_COMUNIDADES = Path.of("data", "comunidades.csv");
     private static final Path ARQUIVO_AGENDAMENTOS = Path.of("data", "agendamentos.csv");
+    // Coletas fixas (simuladas) que aparecem so no mapa: nao vem do sensor, nao entram no
+    // historico, nos graficos nem nos alertas, e "comecar do zero" nao mexe nelas.
+    private static final Path ARQUIVO_COLETAS_FIXAS = Path.of("data", "coletas_fixas.csv");
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final int LIMITE_ALERTAS = 15;
     private static final int TAMANHO_MAXIMO_CAMPO = 60;
@@ -89,6 +92,7 @@ public class PainelServidor {
         List<RegistroColeta> coletas = sistema.getHistorico();
         String json = "{"
                 + "\"comunidades\":" + montarComunidades(coletas) + ","
+                + "\"coletasFixas\":" + montarColetasFixas() + ","
                 + "\"coletas\":" + montarColetas(coletas) + ","
                 + "\"ranking\":" + montarRanking(coletas) + ","
                 + "\"alertas\":" + montarAlertas(coletas) + ","
@@ -290,6 +294,45 @@ public class PainelServidor {
         return "[" + String.join(",", itens) + "]";
     }
 
+    // Le data/coletas_fixas.csv no formato: bairro;latitude;longitude;data;pH;turbidez_NTU;temperatura_C
+    // O indice e a classificacao usam a mesma regra das coletas do sensor.
+    private String montarColetasFixas() {
+        List<String> itens = new ArrayList<>();
+        if (!Files.exists(ARQUIVO_COLETAS_FIXAS)) {
+            return "[]";
+        }
+        try {
+            for (String linha : Files.readAllLines(ARQUIVO_COLETAS_FIXAS, StandardCharsets.UTF_8)) {
+                String[] partes = linha.split(";");
+                if (partes.length != 7 || partes[0].trim().equalsIgnoreCase("bairro")) continue;
+                try {
+                    double latitude = Double.parseDouble(partes[1].trim());
+                    double longitude = Double.parseDouble(partes[2].trim());
+                    LocalDate data = LocalDate.parse(partes[3].trim());
+                    double ph = Double.parseDouble(partes[4].trim());
+                    double turbidez = Double.parseDouble(partes[5].trim());
+                    double temperatura = Double.parseDouble(partes[6].trim());
+                    itens.add("{"
+                            + "\"bairro\":" + texto(partes[0].trim()) + ","
+                            + "\"latitude\":" + numero(latitude, 4) + ","
+                            + "\"longitude\":" + numero(longitude, 4) + ","
+                            + "\"data\":" + texto(data.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))) + ","
+                            + "\"ph\":" + numero(ph) + ","
+                            + "\"turbidez\":" + numero(turbidez) + ","
+                            + "\"temperatura\":" + numero(temperatura) + ","
+                            + "\"indice\":" + numero(sistema.calcularIndice(ph, turbidez, temperatura)) + ","
+                            + "\"classificacao\":" + texto(sistema.classificar(ph, turbidez, temperatura))
+                            + "}");
+                } catch (RuntimeException erro) {
+                    System.out.println("[PAINEL] Coleta fixa invalida ignorada: " + linha);
+                }
+            }
+        } catch (IOException erro) {
+            System.out.println("[PAINEL] Nao foi possivel ler " + ARQUIVO_COLETAS_FIXAS + ".");
+        }
+        return "[" + String.join(",", itens) + "]";
+    }
+
     // Graficos e evolucao historica: todas as coletas em ordem de data.
     private String montarColetas(List<RegistroColeta> coletas) {
         List<String> itens = new ArrayList<>();
@@ -382,7 +425,11 @@ public class PainelServidor {
     }
 
     private String numero(double valor) {
-        return String.format(Locale.ROOT, "%.2f", valor);
+        return numero(valor, 2);
+    }
+
+    private String numero(double valor, int casas) {
+        return String.format(Locale.ROOT, "%." + casas + "f", valor);
     }
 
     private void responder(HttpExchange troca, int status, String tipo, String conteudo) throws IOException {

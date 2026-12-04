@@ -61,14 +61,8 @@ public class SistemaAquaMap {
         if (avancarMes && anterior != null) {
             horario = anterior.getHorario().plusMonths(1);
         }
-        double[] pontuacoes = {
-                pontuarPH(ph),
-                pontuarTurbidez(turbidez),
-                pontuarTemperatura(temperatura)
-        };
-        double[] pesos = {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0};
-        double qualidade = produtoEscalar(pontuacoes, pesos);
-        String classificacao = RegrasQualidade.classificar(qualidade, pontuacoes, ph, turbidez, temperatura);
+        double qualidade = calcularIndice(ph, turbidez, temperatura);
+        String classificacao = classificar(ph, turbidez, temperatura);
 
         String[] analise = analisarVariacao(anterior, ph, turbidez, temperatura);
         RegistroColeta atual = new RegistroColeta(pessoa, bairro, horario,
@@ -204,6 +198,22 @@ public class SistemaAquaMap {
             System.out.println("[AQUAMAP] Nao foi possivel consultar a data agendada.");
         }
         return maisRecente;
+    }
+
+    // Indice AquaMap (0 a 10): media das notas de pH, turbidez e temperatura.
+    // Publico porque o painel tambem avalia as coletas fixas do mapa (data/coletas_fixas.csv).
+    public double calcularIndice(double ph, double turbidez, double temperatura) {
+        double[] pesos = {1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0};
+        return produtoEscalar(pontuar(ph, turbidez, temperatura), pesos);
+    }
+
+    public String classificar(double ph, double turbidez, double temperatura) {
+        return RegrasQualidade.classificar(calcularIndice(ph, turbidez, temperatura),
+                pontuar(ph, turbidez, temperatura), ph, turbidez, temperatura);
+    }
+
+    private double[] pontuar(double ph, double turbidez, double temperatura) {
+        return new double[]{pontuarPH(ph), pontuarTurbidez(turbidez), pontuarTemperatura(temperatura)};
     }
 
     private double produtoEscalar(double[] pontuacoes, double[] pesos) {
